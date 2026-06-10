@@ -1,0 +1,50 @@
+<div class="stack" style="gap:20px;">
+
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Редакция · AgroWiki</div>
+      <h1 class="page-title">История версий</h1>
+      <p class="page-subtitle" style="font-weight:600;"><%= article.title %></p>
+    </div>
+    <div class="row-actions">
+      <a class="button button-secondary button-sm" href="/editor/articles/<%= article.id %>/edit">Редактировать</a>
+      <a class="button button-ghost button-sm" href="/editor">← К списку</a>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-card-head">
+      <h3>Журнал правок</h3>
+      <small class="muted"><%= versions.length %> версий</small>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Версия</th>
+            <th>Редактор</th>
+            <th>Комментарий</th>
+            <th>Дата</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% versions.forEach(function(v, i) { %>
+            <tr>
+              <td>
+                <strong style="font-size:14px;">v<%= v.version_no %></strong>
+                <% if (i === 0) { %><span class="badge badge-success" style="font-size:10px;margin-left:6px;">Текущая</span><% } %>
+              </td>
+              <td><small><%= v.user_name %></small></td>
+              <td><small class="muted"><%= v.change_note || '—' %></small></td>
+              <td><small class="muted" style="white-space:nowrap;"><%= dateRu(v.created_at) %></small></td>
+            </tr>
+          <% }) %>
+          <% if (!versions.length) { %>
+            <tr><td colspan="4" style="text-align:center;padding:28px;" class="muted">История версий пуста.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

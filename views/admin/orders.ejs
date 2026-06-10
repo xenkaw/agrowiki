@@ -1,0 +1,55 @@
+<div class="stack">
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Администрирование · магазин</div>
+      <h1 class="page-title">Обработка заказов</h1>
+      <p class="page-subtitle">Это не пользовательская корзина. Раздел нужен администратору только для подтверждения, сборки, доставки или отмены оформленных заказов.</p>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-toolbar">
+      <div><h3>Оформленные заказы</h3><small class="muted">Пользователь создает заказ в личном кабинете, администратор меняет только рабочий статус.</small></div>
+      <div class="toolbar-actions"><div class="search-inline"><span>Поиск</span><input type="search" placeholder="Номер, клиент, телефон, статус" data-table-search></div><button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button></div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Заказ</th><th>Клиент</th><th>Сумма</th><th>Статус</th><th>Действие</th></tr></thead>
+        <tbody>
+          <% orders.forEach((order) => { const items = orderItems.filter((item) => item.order_id === order.id); %>
+            <tr>
+              <td><strong>№<%= order.id %></strong><br><small class="muted"><%= dateRu(order.created_at) %></small><br><button class="button button-ghost button-sm" type="button" data-open-modal="orderItemsModal<%= order.id %>">Состав</button></td>
+              <td><%= order.customer_name %><br><small class="muted"><%= order.phone %> · <%= order.customer_email || order.user_email %></small><br><small class="muted"><%= order.delivery_method || 'получение по согласованию' %></small><br><small class="muted"><%= order.address %></small><% if (order.comment) { %><br><small class="muted"><%= excerpt(order.comment, 120) %></small><% } %></td>
+              <td><%= money(order.total) %></td>
+              <td><span class="badge badge-<%= statusClass(order.status) %>"><%= statusText(order.status) %></span></td>
+              <td><form method="post" action="/admin/orders/<%= order.id %>/status" class="compact-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><select class="select input-sm" name="status"><% ['new','confirmed','packed','delivered','cancelled'].forEach((status) => { %><option value="<%= status %>" <%= order.status === status ? 'selected' : '' %>><%= statusText(status) %></option><% }) %></select><button class="button button-secondary button-sm" type="submit">Сохранить</button></form></td>
+            </tr>
+          <% }) %>
+          <% if (!orders.length) { %><tr data-empty-row><td colspan="5" class="muted">Заказов пока нет.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="5" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<% orders.forEach((order) => { const items = orderItems.filter((item) => item.order_id === order.id); %>
+  <div class="modal-backdrop" id="orderItemsModal<%= order.id %>" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head"><h3 style="margin:0;">Состав заказа №<%= order.id %></h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <div class="gov-list">
+          <% items.forEach((item) => { %><div class="event-item"><strong><%= item.title %><% if (item.supplier_name) { %><small><%= item.supplier_name %> · УНП <%= item.supplier_unp %></small><% } %></strong><small><%= item.quantity %> × <%= money(item.price) %></small></div><% }) %>
+          <% if (!items.length) { %><span class="muted">Позиции не найдены.</span><% } %>
+        </div>
+        <% if (order.sellerRequisites) { %>
+          <div class="tabs-note">
+            <strong><%= order.sellerRequisites.organization_name || 'AgroWiki' %></strong><br>
+            <span>УНП: <%= order.sellerRequisites.unp || '—' %></span><br>
+            <span><%= order.sellerRequisites.legal_address || '' %></span><br>
+            <span><%= order.sellerRequisites.bank_account || '' %><% if (order.sellerRequisites.bank_name) { %> · <%= order.sellerRequisites.bank_name %><% } %></span>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+<% }) %>

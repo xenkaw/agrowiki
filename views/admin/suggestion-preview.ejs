@@ -1,0 +1,54 @@
+<div class="stack">
+  <div class="page-head">
+    <div><div class="page-kicker">Модерация</div><h1 class="page-title">Превью правки</h1><p class="page-subtitle">Проверьте объединённый текст статьи и при необходимости отредактируйте перед принятием.</p></div>
+    <a class="button button-secondary" href="/moderation">← Назад</a>
+  </div>
+
+  <div class="grid grid-2" style="align-items:start;">
+    <div class="card" style="padding:22px;">
+      <h3>Предложение от <%= suggestion.user_name %></h3>
+      <p><span class="badge badge-warning"><%= statusText(suggestion.type) %></span></p>
+      <% if (suggestion.fragment) { %>
+        <p><strong>Заменяемый фрагмент:</strong></p>
+        <pre style="background:#fff8e7;border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap;font-size:13px;"><%= suggestion.fragment %></pre>
+      <% } %>
+      <p><strong>Предлагаемый текст:</strong></p>
+      <pre style="background:#f0fff4;border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap;font-size:13px;"><%= suggestion.proposed_text %></pre>
+      <% if (suggestion.justification) { %><p class="muted">Обоснование: <%= suggestion.justification %></p><% } %>
+      <% if (suggestion.source_title || suggestion.source_url) { %><p class="muted">Источник: <% if (suggestion.source_url) { %><a href="<%= suggestion.source_url %>" target="_blank" rel="noopener noreferrer" class="text-primary"><%= suggestion.source_title || suggestion.source_url %></a><% } else { %><%= suggestion.source_title %><% } %></p><% } %>
+    </div>
+
+    <div class="card" style="padding:22px;">
+      <h3>Текущий текст статьи</h3>
+      <div style="max-height:280px;overflow-y:auto;font-size:13px;line-height:1.6;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:14px;">
+        <% lineBreaks(suggestion.article_content).forEach((p) => { %><p style="margin:0 0 10px;"><%= p %></p><% }) %>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:22px;">
+    <h3>Итоговый текст после принятия <span class="muted" style="font-weight:400;font-size:14px;">(можно отредактировать)</span></h3>
+    <form method="post" action="/moderation/suggestions/<%= suggestion.id %>/status" class="form-grid">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="status" value="accepted">
+      <textarea class="textarea" name="edited_content" rows="16" style="font-family:monospace;font-size:13px;"><%= mergedContent %></textarea>
+      <div class="row-actions">
+        <button class="button button-primary" type="submit">Принять с этим текстом</button>
+        <a class="button button-ghost" href="/wiki/articles/<%= suggestion.article_slug %>" target="_blank">Открыть статью</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card" style="padding:22px;">
+    <h3>Другие действия</h3>
+    <div class="row-actions">
+      <% [['side','Показать рядом','button-secondary'],['rejected','Отклонить','button-ghost'],['hidden','Скрыть','button-ghost']].forEach(([value,label,cls]) => { %>
+        <form method="post" action="/moderation/suggestions/<%= suggestion.id %>/status" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="status" value="<%= value %>">
+          <button class="button <%= cls %> button-sm" type="submit"><%= label %></button>
+        </form>
+      <% }) %>
+    </div>
+  </div>
+</div>

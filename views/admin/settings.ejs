@@ -1,0 +1,48 @@
+<div class="stack">
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Администрирование · служебное</div>
+      <h1 class="page-title">Настройки сайта</h1>
+      <p class="page-subtitle">Основные параметры и реквизиты организации, которые используются при оформлении заказов.</p>
+    </div>
+  </div>
+
+  <form class="card form-card form-grid" method="post" action="/admin/settings">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <section class="form-section">
+      <h3>Реквизиты организации</h3>
+      <div class="grid grid-2">
+        <label>Название организации<input class="input" name="organization_name" value="<%= siteRequisites.organization_name.value %>"></label>
+        <label>УНП<input class="input" name="unp" value="<%= siteRequisites.unp.value %>"></label>
+      </div>
+      <div class="grid grid-2">
+        <label>Юридический адрес<input class="input" name="legal_address" value="<%= siteRequisites.legal_address.value %>"></label>
+        <label>Почтовый адрес<input class="input" name="postal_address" value="<%= siteRequisites.postal_address.value %>"></label>
+      </div>
+      <div class="grid grid-3">
+        <label>Расчетный счет / IBAN<input class="input" name="bank_account" value="<%= siteRequisites.bank_account.value %>"></label>
+        <label>Банк<input class="input" name="bank_name" value="<%= siteRequisites.bank_name.value %>"></label>
+        <label>БИК банка<input class="input" name="bank_bic" value="<%= siteRequisites.bank_bic.value %>"></label>
+      </div>
+      <div class="grid grid-3">
+        <label>Телефон<input class="input" name="phone" value="<%= siteRequisites.phone.value %>"></label>
+        <label>Email<input class="input" type="email" name="email" value="<%= siteRequisites.email.value %>"></label>
+        <label>Ответственное лицо<input class="input" name="responsible_person" value="<%= siteRequisites.responsible_person.value %>"></label>
+      </div>
+      <label>Основание / комментарий<textarea class="textarea" name="basis"><%= siteRequisites.basis.value %></textarea></label>
+    </section>
+
+    <section class="form-section">
+      <h3>Текущие служебные параметры</h3>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Ключ</th><th>Значение</th></tr></thead><tbody>
+        <% settings.forEach((setting) => { %><tr><td><input class="input" name="setting_key" value="<%= setting.setting_key %>"></td><td><textarea class="textarea" name="setting_value"><%= setting.setting_value || '' %></textarea></td></tr><% }) %>
+        <% if (!settings.length) { %><tr><td colspan="2" class="muted">Настроек пока нет.</td></tr><% } %>
+      </tbody></table></div>
+    </section>
+    <section class="form-section">
+      <h3>Добавить параметр</h3>
+      <div class="grid grid-2"><label>Ключ<input class="input" name="new_key" placeholder="site_title"></label><label>Значение<textarea class="textarea" name="new_value"></textarea></label></div>
+    </section>
+    <div class="form-actions"><button class="button button-primary" type="submit">Сохранить настройки</button></div>
+  </form>
+</div>

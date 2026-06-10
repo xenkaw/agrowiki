@@ -1,0 +1,385 @@
+<div class="stack" style="gap:20px;">
+
+  <%/* ── Page header ── */%>
+  <div class="page-head">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <a class="button button-ghost button-sm" href="/animals" style="font-size:18px;padding:0 10px;">←</a>
+      <div>
+        <div class="page-kicker">Карточка животного</div>
+        <h1 class="page-title"><%= animal.name %> <span class="badge badge-outline" style="font-size:14px;vertical-align:middle;"><%= animal.identifier %></span></h1>
+        <p class="page-subtitle"><%= animal.species %><% if (animal.breed) { %> · <%= animal.breed %><% } %></p>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button class="button button-secondary" type="button" data-open-modal="eventModal">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Добавить событие
+      </button>
+      <button class="button button-primary" type="button" data-open-modal="profileModal">Редактировать</button>
+    </div>
+  </div>
+
+  <%/* ── Stat tiles ── */%>
+  <div class="stat-grid-4">
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-info">⚖</div>
+      <div class="stat-tile-val"><%= weights[0] ? Number(weights[0].weight_kg).toFixed(0) : '—' %></div>
+      <div class="stat-tile-label">Последний вес, кг</div>
+      <% if (weights[0]) { %><div class="stat-tile-sub"><%= dateRu(weights[0].measured_at) %></div><% } %>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-olive">📈</div>
+      <div class="stat-tile-val"><%= productivity[0] ? Number(productivity[0].value).toFixed(1) : '—' %></div>
+      <div class="stat-tile-label">Продуктивность</div>
+      <% if (productivity[0]) { %><div class="stat-tile-sub"><%= statusText(productivity[0].metric) %></div><% } %>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon">📋</div>
+      <div class="stat-tile-val"><%= events.length %></div>
+      <div class="stat-tile-label">Событий</div>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-warn">📄</div>
+      <div class="stat-tile-val"><%= documents.length %></div>
+      <div class="stat-tile-label">Документов</div>
+    </div>
+  </div>
+
+  <%/* ── Profile layout ── */%>
+  <div class="grid profile-side" style="align-items:start;">
+
+    <aside class="stack" style="gap:14px;">
+
+      <%/* Photo + details */%>
+      <div class="section-card">
+        <div class="section-card-body" style="padding:16px;">
+          <div class="animal-profile-photo">
+            <% if (animal.photo_url) { %><img src="<%= animal.photo_url %>" alt="<%= animal.name %>"><% } else { %>🐄<% } %>
+          </div>
+          <div class="details-list" style="margin-top:14px;">
+            <div><span>Вид</span><strong><%= animal.species %></strong></div>
+            <div><span>Порода</span><strong><%= animal.breed || '—' %></strong></div>
+            <div><span>Дата рождения</span><strong><%= dateRu(animal.birth_date) %></strong></div>
+            <div><span>Статус</span><strong><span class="badge badge-<%= statusClass(animal.status) %>"><%= statusText(animal.status) %></span></strong></div>
+          </div>
+          <% if (animal.notes) { %>
+            <div style="margin-top:12px;padding:10px 12px;background:rgba(221,232,210,.3);border-radius:10px;font-size:13px;color:var(--muted);line-height:1.5;"><%= animal.notes %></div>
+          <% } %>
+        </div>
+      </div>
+
+      <%/* Weight entry — always visible form */%>
+      <div class="form-panel">
+        <div class="form-panel-head">
+          <h4>Добавить замер веса</h4>
+        </div>
+        <div class="form-panel-body">
+          <form method="post" action="/animals/<%= animal.id %>/weights" class="form-grid">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="grid grid-2">
+              <label>Дата<input class="input" type="date" name="measured_at" required></label>
+              <label>Вес, кг<input class="input" type="number" step="0.1" name="weight_kg" required placeholder="0.0"></label>
+            </div>
+            <label>Примечание<input class="input" name="note" placeholder="Необязательно"></label>
+            <div class="form-actions"><button class="button button-secondary button-sm" type="submit">Добавить</button></div>
+          </form>
+        </div>
+      </div>
+
+    </aside>
+
+    <main class="stack" style="gap:18px;">
+
+      <%/* Events journal */%>
+      <div class="section-card">
+        <div class="section-card-head">
+          <h3>Журнал событий</h3>
+          <div class="search-inline" style="min-width:200px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" placeholder="Вакцинация, осмотр…" data-table-search>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Дата</th><th>Тип</th><th>Событие</th><th>Описание</th></tr></thead>
+            <tbody>
+              <% events.forEach(function(event) { %>
+                <tr>
+                  <td style="white-space:nowrap;"><%= dateRu(event.event_date) %></td>
+                  <td><span class="badge badge-outline" style="font-size:11px;"><%= statusText(event.event_type) %></span></td>
+                  <td><strong><%= event.title %></strong></td>
+                  <td style="color:var(--muted);font-size:13px;max-width:220px;"><%= event.description || '—' %></td>
+                </tr>
+              <% }) %>
+              <% if (!events.length) { %><tr data-empty-row><td colspan="4" style="text-align:center;padding:24px;" class="muted">Событий пока нет. Добавьте первое.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="4" class="muted" style="text-align:center;padding:20px;">По запросу ничего не найдено.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <%/* Weight & productivity */%>
+      <div class="grid grid-2">
+        <div class="section-card">
+          <div class="section-card-head"><h3>История веса</h3></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Дата</th><th>Вес</th><th>Заметка</th></tr></thead>
+              <tbody>
+                <% weights.forEach(function(w) { %>
+                  <tr><td style="white-space:nowrap;"><%= dateRu(w.measured_at) %></td><td><strong><%= Number(w.weight_kg).toFixed(1) %> кг</strong></td><td style="color:var(--muted);font-size:13px;"><%= w.note || '—' %></td></tr>
+                <% }) %>
+                <% if (!weights.length) { %><tr><td colspan="3" class="muted" style="text-align:center;padding:20px;">Замеров нет.</td></tr><% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="section-card-head"><h3>Продуктивность</h3></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Дата</th><th>Показатель</th><th>Знач.</th></tr></thead>
+              <tbody>
+                <% productivity.forEach(function(p) { %>
+                  <tr><td style="white-space:nowrap;"><%= dateRu(p.measured_at) %></td><td><%= statusText(p.metric) %></td><td><strong><%= Number(p.value).toFixed(1) %></strong></td></tr>
+                <% }) %>
+                <% if (!productivity.length) { %><tr><td colspan="3" class="muted" style="text-align:center;padding:20px;">Данных нет.</td></tr><% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <%/* Productivity entry */%>
+      <div class="form-panel">
+        <div class="form-panel-head"><h4>Новая запись продуктивности</h4></div>
+        <div class="form-panel-body">
+          <form method="post" action="/animals/<%= animal.id %>/productivity">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="grid grid-3">
+              <label>Показатель<select class="select" name="metric">
+                <option value="milk_l">Молоко, л</option>
+                <option value="egg_count">Яйцо, шт</option>
+                <option value="gain_kg">Привес, кг</option>
+              </select></label>
+              <label>Значение<input class="input" type="number" step="0.1" name="value" required placeholder="0.0"></label>
+              <label>Дата<input class="input" type="date" name="measured_at" required></label>
+            </div>
+            <div class="form-actions" style="margin-top:12px;"><button class="button button-secondary button-sm" type="submit">Сохранить</button></div>
+          </form>
+        </div>
+      </div>
+
+      <%/* Feeding plans table */%>
+      <div class="section-card">
+        <div class="section-card-head"><h3>Рационы кормления</h3></div>
+        <% if (feedingPlans.length) { %>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Название</th><th>Корма и смеси</th><th>Нормы</th></tr></thead>
+              <tbody>
+                <% feedingPlans.forEach(function(plan) { %>
+                  <tr>
+                    <td><strong><%= plan.title %></strong></td>
+                    <td style="font-size:13px;color:var(--muted);max-width:220px;"><%= excerpt(plan.feed_items, 100) %></td>
+                    <td style="font-size:13px;color:var(--muted);max-width:200px;"><%= excerpt(plan.norm_text, 100) %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div style="padding:16px 18px;color:var(--muted);font-size:14px;">Рационы пока не добавлены.</div>
+        <% } %>
+      </div>
+
+      <%/* Feeding plan form */%>
+      <div class="form-panel">
+        <div class="form-panel-head"><h4>Добавить рацион</h4></div>
+        <div class="form-panel-body">
+          <form class="form-grid" method="post" action="/animals/<%= animal.id %>/feeding-plans">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label>Название рациона<input class="input" name="title" required placeholder="Летний / Зимний / Стартовый"></label>
+            <% if (typeof refFeedItems !== 'undefined' && refFeedItems.length) { %>
+              <label>Добавить корм из справочника
+                <select class="select" id="feed-item-picker" onchange="appendFeedItem(this)">
+                  <option value="">— выбрать из справочника —</option>
+                  <% refFeedItems.forEach(function(f) { %>
+                    <option value="<%= f.title %> (<%= f.unit %>)"><%= f.title %> · <%= f.unit %></option>
+                  <% }) %>
+                </select>
+              </label>
+              <script>
+                function appendFeedItem(sel) {
+                  if (!sel.value) return;
+                  const ta = document.getElementById('feed-items-ta');
+                  if (!ta) return;
+                  ta.value = ta.value ? ta.value + ', ' + sel.value : sel.value;
+                  sel.value = '';
+                }
+              </script>
+            <% } %>
+            <label>Корма и смеси<textarea class="textarea" style="min-height:80px;" id="feed-items-ta" name="feed_items" required placeholder="Например: Сено луговое (кг), Комбикорм КК-1 (кг)"></textarea></label>
+            <label>Нормы и режим<textarea class="textarea" style="min-height:80px;" name="norm_text" required placeholder="Суточная норма, кратность кормления"></textarea></label>
+            <label>Заметки<input class="input" name="notes" placeholder="Необязательно"></label>
+            <div class="form-actions"><button class="button button-secondary button-sm" type="submit">Сохранить рацион</button></div>
+          </form>
+        </div>
+      </div>
+
+      <%/* Documents table */%>
+      <div class="section-card">
+        <div class="section-card-head"><h3>Документы</h3></div>
+        <% if (documents.length) { %>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Название</th><th>Тип</th><th>Файл</th><th>Заметка</th><th>Дата</th></tr></thead>
+              <tbody>
+                <% documents.forEach(function(doc) { %>
+                  <tr>
+                    <td><strong><%= doc.title %></strong></td>
+                    <td><span class="badge badge-outline" style="font-size:11px;"><%= statusText(doc.document_type) %></span></td>
+                    <td><% if (doc.file_url) { %><a class="text-primary" href="<%= doc.file_url %>" target="_blank" rel="noopener">Открыть</a><% } else { %>—<% } %></td>
+                    <td style="color:var(--muted);font-size:13px;"><%= excerpt(doc.note || '', 80) || '—' %></td>
+                    <td style="color:var(--muted);font-size:13px;white-space:nowrap;"><%= dateRu(doc.created_at) %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div style="padding:16px 18px;color:var(--muted);font-size:14px;">Документы пока не прикреплены.</div>
+        <% } %>
+      </div>
+
+      <%/* Document upload */%>
+      <div class="form-panel">
+        <div class="form-panel-head"><h4>Прикрепить документ</h4></div>
+        <div class="form-panel-body">
+          <form method="post" action="/animals/<%= animal.id %>/documents" class="form-grid" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label>Название<input class="input" name="title" required></label>
+            <div class="grid grid-2">
+              <label>Тип<select class="select" name="document_type">
+                <option value="analysis">Анализ</option>
+                <option value="vet_certificate">Вет. справка</option>
+                <option value="photo">Фото</option>
+                <option value="contract">Договор</option>
+                <option value="other">Другое</option>
+              </select></label>
+              <label>Ссылка<input class="input" name="file_url" placeholder="https://…"></label>
+            </div>
+            <label class="file-control">Загрузить файл<input class="input" type="file" name="document_file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"><small>PDF или изображение, до 10 МБ</small></label>
+            <label>Заметка<textarea class="textarea" style="min-height:72px;" name="note"></textarea></label>
+            <div class="form-actions"><button class="button button-secondary button-sm" type="submit">Сохранить</button></div>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<%/* Modal: Edit profile */%>
+<div class="modal-backdrop" id="profileModal" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head"><h3 style="margin:0;">Редактирование карточки</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+    <div class="modal-body">
+      <form class="form-grid" method="post" action="/animals/<%= animal.id %>/profile" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <section class="form-section">
+          <h3>Основные сведения</h3>
+          <div class="grid grid-2">
+            <label>ID / бирка<input class="input" name="identifier" value="<%= animal.identifier %>" required></label>
+            <label>Кличка<input class="input" name="name" value="<%= animal.name %>" required></label>
+          </div>
+          <div class="grid grid-2">
+            <label>Вид *
+              <select class="select" name="species" id="edit-species-select" required onchange="filterEditBreeds(this.value)">
+                <% (typeof refSpecies !== 'undefined' ? refSpecies : []).forEach(function(sp) { %>
+                  <option value="<%= sp.name %>" data-id="<%= sp.id %>" <%= animal.species === sp.name ? 'selected' : '' %>><%= sp.icon ? sp.icon + ' ' : '' %><%= sp.name %></option>
+                <% }) %>
+              </select>
+            </label>
+            <label>Порода
+              <select class="select" name="breed" id="edit-breed-select">
+                <option value="">— не указана —</option>
+                <% (typeof refBreeds !== 'undefined' ? refBreeds : []).forEach(function(b) { %>
+                  <option value="<%= b.name %>" data-species-id="<%= b.species_id %>" <%= animal.breed === b.name ? 'selected' : '' %>><%= b.name %></option>
+                <% }) %>
+              </select>
+            </label>
+          </div>
+          <script>
+            function filterEditBreeds(speciesName) {
+              const speciesSelect = document.getElementById('edit-species-select');
+              const breedSelect = document.getElementById('edit-breed-select');
+              if (!speciesSelect || !breedSelect) return;
+              const selectedOption = Array.from(speciesSelect.options).find(o => o.value === speciesName);
+              const speciesId = selectedOption ? selectedOption.dataset.id : null;
+              let hasCurrentBreed = false;
+              breedSelect.querySelectorAll('option').forEach(opt => {
+                if (!opt.value) { opt.style.display = ''; return; }
+                const match = opt.dataset.speciesId === speciesId;
+                opt.style.display = match ? '' : 'none';
+                if (!match && opt.selected) { opt.selected = false; }
+                if (match && opt.selected) hasCurrentBreed = true;
+              });
+              if (!hasCurrentBreed) breedSelect.value = '';
+            }
+            document.addEventListener('DOMContentLoaded', () => {
+              const speciesSelect = document.getElementById('edit-species-select');
+              if (speciesSelect) filterEditBreeds(speciesSelect.value);
+            });
+          </script>
+          <div class="grid grid-2">
+            <label>Дата рождения<input class="input" type="date" name="birth_date" value="<%= animal.birth_date ? String(animal.birth_date).slice(0,10) : '' %>"></label>
+            <label>Статус<select class="select" name="status">
+              <% ['calf','replacement','lactation','fattening','dry','sick','sold'].forEach(function(st) { %>
+                <option value="<%= st %>" <%= animal.status === st ? 'selected' : '' %>><%= statusText(st) %></option>
+              <% }) %>
+            </select></label>
+          </div>
+        </section>
+        <section class="form-section">
+          <h3>Фото и заметки</h3>
+          <label class="file-control">Новое фото<input class="input" type="file" name="animal_photo" accept="image/png,image/jpeg,image/webp,image/gif"><small>Если выбрать файл, текущее фото будет заменено.</small></label>
+          <% if (animal.photo_url) { %><label class="checkbox-row"><input type="checkbox" name="remove_photo" value="1"> Убрать текущее фото</label><% } %>
+          <label>Заметки<textarea class="textarea" name="notes"><%= animal.notes || '' %></textarea></label>
+        </section>
+        <div class="form-actions"><button class="button button-primary" type="submit">Сохранить изменения</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%/* Modal: Add event */%>
+<div class="modal-backdrop" id="eventModal" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head"><h3 style="margin:0;">Добавить событие</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+    <div class="modal-body">
+      <form class="form-grid" method="post" action="/animals/<%= animal.id %>/events">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <section class="form-section">
+          <div class="grid grid-2">
+            <label>Тип<select class="select" name="event_type">
+              <option value="vaccination">Вакцинация</option>
+              <option value="treatment">Обработка</option>
+              <option value="inspection">Осмотр</option>
+              <option value="calving">Отёл</option>
+              <option value="insemination">Осеменение</option>
+              <option value="disease">Болезнь</option>
+              <option value="weight_gain">Привес</option>
+              <option value="milk">Удой</option>
+              <option value="disposal">Выбытие</option>
+              <option value="other">Другое</option>
+            </select></label>
+            <label>Дата<input class="input" type="date" name="event_date" required></label>
+          </div>
+          <label>Название<input class="input" name="title" required placeholder="Например: Вакцинация от ящура"></label>
+          <label>Описание<textarea class="textarea" name="description" placeholder="Препарат, доза, специалист…"></textarea></label>
+        </section>
+        <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+      </form>
+    </div>
+  </div>
+</div>

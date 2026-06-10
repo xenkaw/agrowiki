@@ -1,0 +1,217 @@
+<!-- ═══ PROFILE HERO ═══ -->
+<section class="profile-hero">
+  <div class="container profile-hero-inner">
+    <div class="profile-avatar">
+      <%= currentUser.name.charAt(0).toUpperCase() %>
+    </div>
+    <div style="min-width:0;">
+      <h1 class="profile-hero-name"><%= currentUser.name %></h1>
+      <div class="profile-hero-role">
+        <%= currentUser.roles.join(', ') || 'user' %>
+        <span style="margin:0 8px;opacity:.4;">·</span>
+        <% if (currentUser.email_verified_at) { %>
+          <span style="color:var(--wm-amber-light);">✓ Email подтверждён</span>
+        <% } else { %>
+          <span style="color:rgba(255,255,255,.45);">Email не подтверждён</span>
+        <% } %>
+      </div>
+    </div>
+    <div class="profile-trust-badge">
+      <div class="profile-trust-label">Рейтинг доверия</div>
+      <div class="profile-trust-score"><%= currentUser.reputation || 0 %></div>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="padding-top:28px;padding-bottom:64px;">
+  <div class="stack">
+    <!-- Profile nav tabs -->
+    <div class="profile-nav-tabs" style="max-width:100%;">
+      <a class="profile-nav-tab active" href="#my-data">Мои данные</a>
+      <a class="profile-nav-tab" href="#my-materials">Материалы</a>
+      <a class="profile-nav-tab" href="#my-orders">Заказы</a>
+      <a class="profile-nav-tab" href="#my-farm">Хозяйство</a>
+      <a class="profile-nav-tab" href="#security">Безопасность</a>
+    </div>
+
+    <!-- Data + Security -->
+    <div class="grid grid-2" id="my-data">
+      <section class="card form-card">
+        <div class="space-between" style="margin-bottom:16px;">
+          <h3 style="margin:0;font-family:'Playfair Display',serif;color:var(--wm-brown);font-size:20px;">Мои данные</h3>
+          <button class="button button-secondary button-sm" type="button" data-open-modal="profileEditModal">Изменить</button>
+        </div>
+        <div class="details-list">
+          <div><span>Имя</span><strong><%= currentUser.name %></strong></div>
+          <div><span>Email</span><strong><%= currentUser.email %></strong></div>
+          <div><span>Телефон</span><strong><%= currentUser.phone || '—' %></strong></div>
+          <div><span>Роли</span><strong><%= currentUser.roles.join(', ') || 'user' %></strong></div>
+          <div><span>Статус</span><strong><%= currentUser.is_active ? 'Активен' : 'Заблокирован' %></strong></div>
+          <div><span>Регистрация</span><strong><%= dateRu(currentUser.created_at) %></strong></div>
+          <div><span>Email</span><strong><%= currentUser.email_verified_at ? 'Подтверждён' : 'Не подтверждён' %></strong></div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+          <% if (currentUser.unreadNotifications) { %>
+            <a class="button button-secondary button-sm" href="/notifications">Уведомления <span class="nav-badge"><%= currentUser.unreadNotifications %></span></a>
+          <% } else { %>
+            <a class="button button-ghost button-sm" href="/notifications">Уведомления</a>
+          <% } %>
+          <a class="button button-secondary button-sm" href="/dashboard">Учёт хозяйства</a>
+        </div>
+      </section>
+
+      <section class="card form-card" id="security">
+        <h3 style="margin:0 0 16px;font-family:'Playfair Display',serif;color:var(--wm-brown);font-size:20px;">Безопасность</h3>
+        <form method="post" action="/profile/password" class="form-grid">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label>Текущий пароль<input class="input" type="password" name="current_password" autocomplete="current-password" required></label>
+          <div class="grid grid-2">
+            <label>Новый пароль<input class="input" type="password" name="new_password" autocomplete="new-password" required></label>
+            <label>Повтор пароля<input class="input" type="password" name="confirm_password" autocomplete="new-password" required></label>
+          </div>
+          <div class="form-actions"><button class="button button-primary" type="submit" style="background:var(--wm-green);">Сменить пароль</button></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Supplier section -->
+    <% if (supplierProfile || currentUser.roles.includes('supplier')) { %>
+      <section class="card table-card">
+        <div class="table-toolbar">
+          <div><h3 style="font-family:'Playfair Display',serif;color:var(--wm-brown);">Данные поставщика</h3><small class="muted">Реквизиты видны только владельцу профиля и администратору.</small></div>
+          <div class="toolbar-actions"><a class="button button-secondary button-sm" href="/supplier/products">Кабинет поставщика</a></div>
+        </div>
+        <% if (supplierProfile) { %>
+          <div class="form-card">
+            <div class="details-list">
+              <div><span>Организация</span><strong><%= supplierProfile.organization_name %></strong></div>
+              <div><span>Тип / УНП</span><strong><%= statusText(supplierProfile.organization_type) %> · <%= supplierProfile.unp %></strong></div>
+              <div><span>Адрес</span><strong><%= supplierProfile.legal_address %></strong></div>
+              <div><span>Счет / банк</span><strong><%= supplierProfile.bank_account || '—' %><% if (supplierProfile.bank_name) { %> · <%= supplierProfile.bank_name %><% } %></strong></div>
+              <div><span>Контакт</span><strong><%= supplierProfile.contact_person %> · <%= supplierProfile.phone %></strong></div>
+              <div><span>Статус</span><strong><%= statusText(supplierProfile.status) %></strong></div>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="form-card"><div class="empty-card"><h3>Реквизиты не заполнены</h3><p class="muted">Заполните в кабинете поставщика.</p></div></div>
+        <% } %>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-toolbar">
+          <div><h3>Товары поставщика</h3><small class="muted">Краткий список ваших товаров.</small></div>
+          <div class="toolbar-actions"><a class="button button-secondary button-sm" href="/supplier/products">Все товары</a></div>
+        </div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Товар</th><th>Цена</th><th>Остаток</th><th>Статус</th></tr></thead><tbody>
+          <% supplierProducts.forEach((product) => { %>
+            <tr><td><strong><%= product.title %></strong><br><small class="muted"><%= product.category_name || 'Без категории' %></small></td><td><%= money(product.price) %></td><td><%= product.stock_qty %> <%= product.unit %></td><td><span class="badge badge-<%= statusClass(product.moderation_status) %>"><%= statusText(product.moderation_status) %></span></td></tr>
+          <% }) %>
+          <% if (!supplierProducts.length) { %><tr><td colspan="4" class="muted">Товаров пока нет.</td></tr><% } %>
+        </tbody></table></div>
+      </section>
+    <% } %>
+
+    <!-- Orders -->
+    <section class="card table-card" id="my-orders">
+      <div class="table-toolbar">
+        <div><h3 style="font-family:'Playfair Display',serif;color:var(--wm-brown);">Мои заказы</h3><small class="muted">История оформленных заказов.</small></div>
+        <div class="toolbar-actions">
+          <div class="search-inline"><span>Поиск</span><input type="search" placeholder="Номер, статус, товар" data-table-search></div>
+          <button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Заказ</th><th>Получение</th><th>Сумма</th><th>Статус</th><th></th></tr></thead><tbody>
+        <% orders.forEach((order) => { const items = orderItems.filter((item) => item.order_id === order.id); %>
+          <tr>
+            <td><strong style="color:var(--wm-brown);">№<%= order.id %></strong><br><small class="muted"><%= dateRu(order.created_at) %></small></td>
+            <td><%= order.delivery_method || 'по согласованию' %><br><small class="muted"><%= order.address %></small></td>
+            <td><strong><%= money(order.total) %></strong></td>
+            <td><span class="badge badge-<%= statusClass(order.status) %>"><%= statusText(order.status) %></span></td>
+            <td><button class="button button-secondary button-sm" type="button" data-open-modal="profileOrderModal<%= order.id %>">Просмотр</button></td>
+          </tr>
+        <% }) %>
+        <% if (!orders.length) { %><tr data-empty-row><td colspan="5" class="muted">Заказов пока нет.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="5" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+      </tbody></table></div>
+    </section>
+
+    <!-- Farm section -->
+    <div class="grid grid-2" id="my-farm">
+      <section class="card table-card">
+        <div class="table-toolbar"><div><h3>Мои животные</h3><small class="muted">Последние карточки.</small></div><div class="toolbar-actions"><a class="button button-secondary button-sm" href="/animals">Все животные</a></div></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>ID / кличка</th><th>Вид</th><th>Статус</th></tr></thead><tbody>
+          <% animals.forEach((animal) => { %><tr><td><a href="/animals/<%= animal.id %>"><strong style="color:var(--wm-brown);"><%= animal.identifier %> · <%= animal.name %></strong></a></td><td><%= animal.species %><br><small class="muted"><%= animal.breed || '—' %></small></td><td><span class="badge badge-<%= statusClass(animal.status) %>"><%= statusText(animal.status) %></span></td></tr><% }) %>
+          <% if (!animals.length) { %><tr><td colspan="3" class="muted">Животных пока нет.</td></tr><% } %>
+        </tbody></table></div>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-toolbar"><div><h3>Мои поля</h3><small class="muted">Последние участки.</small></div><div class="toolbar-actions"><a class="button button-secondary button-sm" href="/fields">Все поля</a></div></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Поле</th><th>Культура</th><th>Почва</th></tr></thead><tbody>
+          <% fields.forEach((field) => { %><tr><td><a href="/fields/<%= field.id %>"><strong style="color:var(--wm-brown);"><%= field.name %></strong></a><br><small class="muted"><%= field.area_ha %> га</small></td><td><%= field.current_crop || '—' %><br><small class="muted"><%= field.current_variety || '' %></small></td><td><%= field.soil_type || '—' %></td></tr><% }) %>
+          <% if (!fields.length) { %><tr><td colspan="3" class="muted">Полей пока нет.</td></tr><% } %>
+        </tbody></table></div>
+      </section>
+    </div>
+
+    <!-- Materials -->
+    <section class="card table-card" id="my-materials">
+      <div class="table-toolbar">
+        <div><h3 style="font-family:'Playfair Display',serif;color:var(--wm-brown);">Мои материалы</h3><small class="muted">Статьи, правки и комментарии.</small></div>
+        <div class="toolbar-actions"><div class="search-inline"><span>Поиск</span><input type="search" placeholder="Статья, статус" data-table-search></div><button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button></div>
+      </div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Тип</th><th>Материал</th><th>Статус</th><th>Дата</th></tr></thead><tbody>
+        <% articles.forEach((article) => { %><tr><td>Статья</td><td><a href="/wiki/articles/<%= article.slug %>"><strong style="color:var(--wm-brown);"><%= article.title %></strong></a></td><td><span class="badge badge-<%= statusClass(article.status) %>"><%= statusText(article.status) %></span></td><td><%= dateRu(article.updated_at) %></td></tr><% }) %>
+        <% suggestions.forEach((s) => { %><tr><td>Правка</td><td><a href="/wiki/articles/<%= s.article_slug %>"><strong style="color:var(--wm-brown);"><%= s.article_title %></strong></a><br><small class="muted"><%= excerpt(s.proposed_text, 100) %></small></td><td><span class="badge badge-<%= statusClass(s.status) %>"><%= statusText(s.status) %></span></td><td><%= dateRu(s.created_at) %></td></tr><% }) %>
+        <% comments.forEach((comment) => { %><tr><td>Комментарий</td><td><a href="/wiki/articles/<%= comment.article_slug %>"><strong style="color:var(--wm-brown);"><%= comment.article_title %></strong></a><br><small class="muted"><%= excerpt(comment.body, 100) %></small></td><td><span class="badge badge-<%= statusClass(comment.status) %>"><%= statusText(comment.status) %></span></td><td><%= dateRu(comment.created_at) %></td></tr><% }) %>
+        <% if (!articles.length && !suggestions.length && !comments.length) { %><tr data-empty-row><td colspan="4" class="muted">Материалов пока нет.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="4" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+      </tbody></table></div>
+    </section>
+
+    <!-- Recommendations -->
+    <section class="card table-card">
+      <div class="table-toolbar">
+        <div><h3>Мои рекомендации</h3><small class="muted">Сохранённые подборки материалов.</small></div>
+        <div class="toolbar-actions"><a class="button button-secondary button-sm" href="/recommendations">Открыть подбор</a></div>
+      </div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Название</th><th>Тип</th><th>Статус</th><th>Дата</th></tr></thead><tbody>
+        <% recommendations.forEach((r) => { %><tr><td><strong style="color:var(--wm-brown);"><%= r.title %></strong><br><small class="muted"><%= excerpt(r.reason, 100) %></small></td><td><%= statusText(r.target_type) %></td><td><span class="badge badge-<%= statusClass(r.status) %>"><%= statusText(r.status) %></span></td><td><%= dateRu(r.updated_at) %></td></tr><% }) %>
+        <% if (!recommendations.length) { %><tr><td colspan="4" class="muted">Рекомендаций пока нет.</td></tr><% } %>
+      </tbody></table></div>
+    </section>
+  </div>
+</div>
+
+<!-- Edit modal -->
+<div class="modal-backdrop" id="profileEditModal" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head"><h3 style="margin:0;font-family:'Playfair Display',serif;color:var(--wm-brown);">Редактирование профиля</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+    <div class="modal-body">
+      <form method="post" action="/profile" class="form-grid">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Имя<input class="input" name="name" value="<%= currentUser.name %>" required></label>
+        <label>Телефон<input class="input" name="phone" value="<%= currentUser.phone || '' %>"></label>
+        <div class="form-actions"><button class="button button-primary" type="submit" style="background:var(--wm-green);">Сохранить</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<% orders.forEach((order) => { const items = orderItems.filter((item) => item.order_id === order.id); %>
+  <div class="modal-backdrop" id="profileOrderModal<%= order.id %>" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head"><h3 style="margin:0;font-family:'Playfair Display',serif;color:var(--wm-brown);">Заказ №<%= order.id %></h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <div class="gov-list">
+          <% items.forEach((item) => { %><div class="event-item"><div><strong style="color:var(--wm-brown);"><%= item.title %></strong><small><%= item.quantity %> × <%= money(item.price) %></small></div></div><% }) %>
+        </div>
+        <% if (order.sellerRequisites) { %>
+          <div class="tabs-note" style="margin-top:14px;">
+            <strong><%= order.sellerRequisites.organization_name || 'AgroWiki' %></strong><br>
+            <span>УНП: <%= order.sellerRequisites.unp || '—' %></span><br>
+            <span><%= order.sellerRequisites.phone || '' %><% if (order.sellerRequisites.email) { %> · <%= order.sellerRequisites.email %><% } %></span>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+<% }) %>

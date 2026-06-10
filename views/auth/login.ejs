@@ -1,0 +1,44 @@
+<section class="auth-page">
+  <!-- Form panel -->
+  <div class="auth-form-panel">
+    <div class="auth-form-inner">
+      <div class="auth-logo">
+        <div class="auth-logo-mark">A</div>
+        <span class="auth-logo-name">AgroWiki</span>
+      </div>
+      <h1 class="auth-form-title">Добро пожаловать</h1>
+      <p class="auth-form-sub">Войдите, чтобы открыть учёт хозяйства, рекомендации и историю заказов.</p>
+
+      <form method="post" action="/login" class="form-grid">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="next" value="<%= next %>">
+        <label>
+          Email
+          <input class="input" type="email" name="email" required placeholder="mail@example.com" autocomplete="email">
+        </label>
+        <label>
+          Пароль
+          <input class="input" type="password" name="password" required placeholder="Введите пароль" autocomplete="current-password">
+        </label>
+        <div class="form-actions" style="justify-content:space-between;align-items:center;padding-top:0;">
+          <label class="checkbox-row" style="font-size:13px;color:var(--wm-muted);">
+            <input type="checkbox" name="remember" value="1"> Запомнить меня
+          </label>
+        </div>
+        <button class="button button-primary" type="submit" style="width:100%;justify-content:center;min-height:48px;font-size:16px;background:var(--wm-green);">Войти</button>
+      </form>
+
+      <div class="auth-switch">
+        Нет аккаунта? <a href="/register">Зарегистрироваться</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo panel -->
+  <div class="auth-photo-panel">
+    <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=900&q=85&auto=format&fit=crop" alt="Ферма">
+    <div class="auth-photo-overlay">
+      <p class="auth-photo-quote">«Земля не терпит равнодушия — только тот, кто знает, получает урожай»</p>
+    </div>
+  </div>
+</section>

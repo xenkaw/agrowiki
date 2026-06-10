@@ -1,0 +1,192 @@
+<div class="stack" style="gap:20px;">
+
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Животноводство</div>
+      <h1 class="page-title">Реестр животных</h1>
+      <p class="page-subtitle">Карточки, статусы, вес и продуктивность по хозяйству.</p>
+    </div>
+    <div class="row-actions">
+      <button class="button button-primary" type="button" data-open-modal="animalModal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Добавить животное
+      </button>
+    </div>
+  </div>
+
+  <%/* Stat tiles */%>
+  <div class="grid-tiles">
+    <div class="card stat-tile">
+      <div class="stat-tile-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="13" rx="7" ry="5"/><path d="M10 16c.6.8 1.3 1.4 2 1.4s1.4-.6 2-1.4"/></svg>
+      </div>
+      <div class="stat-tile-val"><%= stats.total || 0 %></div>
+      <div class="stat-tile-label">Всего голов</div>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-info">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      </div>
+      <div class="stat-tile-val"><%= stats.lactation || 0 %></div>
+      <div class="stat-tile-label">Лактация</div>
+      <div class="stat-tile-sub">Дойных коров</div>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-danger">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="stat-tile-val tv-danger"><%= stats.sick || 0 %></div>
+      <div class="stat-tile-label">На лечении</div>
+      <div class="stat-tile-sub ts-danger"><%= stats.sick ? 'Требует внимания' : 'Норма' %></div>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-olive">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="stat-tile-val"><%= animals.length %></div>
+      <div class="stat-tile-label">Карточек в базе</div>
+    </div>
+  </div>
+
+  <%/* Animals table */%>
+  <div class="section-card">
+    <div class="section-card-head">
+      <div>
+        <h3>Все животные</h3>
+        <small class="muted" style="font-size:12px;font-weight:500;">Поиск по ID, кличке, виду, породе, статусу</small>
+      </div>
+      <div class="row-actions">
+        <div class="search-inline"><span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span><input type="search" placeholder="КРС, Белка, лактация…" data-table-search></div>
+        <button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Животное</th>
+            <th>Вид / порода</th>
+            <th>Дата рождения</th>
+            <th>Последний вес</th>
+            <th>Продуктивность</th>
+            <th>Статус</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% animals.forEach(function(animal) { %>
+            <tr>
+              <td>
+                <div class="object-title">
+                  <div class="photo-box" data-label="Фото">
+                    <% if (animal.photo_url) { %><img src="<%= animal.photo_url %>" alt=""><% } %>
+                  </div>
+                  <div>
+                    <strong style="font-size:14px;"><%= animal.name %></strong>
+                    <small class="muted" style="display:block;"><%= animal.identifier %></small>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span style="font-size:14px;"><%= animal.species %></span>
+                <small class="muted" style="display:block;"><%= animal.breed || 'Порода не указана' %></small>
+              </td>
+              <td><%= dateRu(animal.birth_date) %></td>
+              <td><strong><%= animal.weight_kg ? Number(animal.weight_kg).toFixed(0) + ' кг' : '—' %></strong></td>
+              <td><%= animal.today_milk ? Number(animal.today_milk).toFixed(1) + ' л/д' : '—' %></td>
+              <td><span class="badge badge-<%= statusClass(animal.status) %>"><%= statusText(animal.status) %></span></td>
+              <td><a class="button button-secondary button-sm" href="/animals/<%= animal.id %>">Открыть →</a></td>
+            </tr>
+          <% }) %>
+          <% if (!animals.length) { %>
+            <tr data-empty-row>
+              <td colspan="7" style="text-align:center;padding:32px;color:var(--muted);">
+                Животных пока нет. <button class="button button-secondary button-sm" type="button" data-open-modal="animalModal" style="margin-left:8px;">Добавить первое</button>
+              </td>
+            </tr>
+          <% } else { %>
+            <tr data-empty-row style="display:none;"><td colspan="7" class="muted" style="padding:24px;text-align:center;">По запросу ничего не найдено.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<%/* Modal: Add animal */%>
+<div class="modal-backdrop" id="animalModal" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0;">Новая карточка животного</h3>
+      <button class="close-modal" type="button" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">
+      <form class="form-grid" method="post" action="/animals" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <section class="form-section">
+          <h3>Основные сведения</h3>
+          <div class="grid grid-2">
+            <label>ID / бирка<input class="input" name="identifier" placeholder="Например: BY-001" required></label>
+            <label>Кличка или название<input class="input" name="name" required></label>
+          </div>
+          <div class="grid grid-2">
+            <label>Вид *
+              <select class="select" name="species" id="animal-species-select" required onchange="filterBreeds(this.value)">
+                <% (typeof refSpecies !== 'undefined' ? refSpecies : []).forEach(function(sp) { %>
+                  <option value="<%= sp.name %>" data-id="<%= sp.id %>"><%= sp.icon ? sp.icon + ' ' : '' %><%= sp.name %></option>
+                <% }) %>
+              </select>
+            </label>
+            <label>Порода
+              <select class="select" name="breed" id="animal-breed-select">
+                <option value="">— не указана —</option>
+                <% (typeof refBreeds !== 'undefined' ? refBreeds : []).forEach(function(b) { %>
+                  <option value="<%= b.name %>" data-species-id="<%= b.species_id %>"><%= b.name %></option>
+                <% }) %>
+              </select>
+            </label>
+          </div>
+          <script>
+            function filterBreeds(speciesName) {
+              const speciesSelect = document.getElementById('animal-species-select');
+              const breedSelect = document.getElementById('animal-breed-select');
+              if (!speciesSelect || !breedSelect) return;
+              const selectedOption = Array.from(speciesSelect.options).find(o => o.value === speciesName);
+              const speciesId = selectedOption ? selectedOption.dataset.id : null;
+              breedSelect.querySelectorAll('option').forEach(opt => {
+                if (!opt.value) { opt.style.display = ''; return; }
+                opt.style.display = (opt.dataset.speciesId === speciesId) ? '' : 'none';
+              });
+              breedSelect.value = '';
+            }
+            document.addEventListener('DOMContentLoaded', () => {
+              const speciesSelect = document.getElementById('animal-species-select');
+              if (speciesSelect) filterBreeds(speciesSelect.value);
+            });
+          </script>
+          <div class="grid grid-3">
+            <label>Дата рождения<input class="input" type="date" name="birth_date"></label>
+            <label>Вес, кг<input class="input" type="number" step="0.1" name="weight_kg"></label>
+            <label>Статус<select class="select" name="status">
+              <option value="lactation">Лактация</option>
+              <option value="calf">Телёнок</option>
+              <option value="replacement">Ремонтный</option>
+              <option value="fattening">Откорм</option>
+              <option value="dry">Сухостой</option>
+              <option value="sick">Болеет</option>
+            </select></label>
+          </div>
+        </section>
+        <section class="form-section">
+          <h3>Фото и примечание</h3>
+          <label class="file-control">Фото животного<input class="input" type="file" name="animal_photo" accept="image/png,image/jpeg,image/webp,image/gif"><small>JPG, PNG, WEBP до 5 МБ</small></label>
+          <label>Заметки<textarea class="textarea" name="notes" placeholder="Особенности содержания, происхождение, отметки ветеринара"></textarea></label>
+        </section>
+        <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+      </form>
+    </div>
+  </div>
+</div>

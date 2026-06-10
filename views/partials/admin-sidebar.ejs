@@ -1,0 +1,58 @@
+<%
+  const currentPage = String(page || '');
+  const groupActive = (items) => items.some((item) => currentPage === item);
+%>
+<aside class="sidebar admin-sidebar">
+  <div class="sidebar-block admin-sidebar-head">
+    <div class="eyebrow">Панель управления</div>
+    <strong><%= currentUser ? currentUser.name : 'Администратор' %></strong>
+    <small class="muted">Служебные действия отделены от рабочих разделов.</small>
+  </div>
+  <nav class="sidebar-nav admin-nav admin-nav-structured">
+    <a class="admin-root-link <%= navClass(page, 'admin') %>" href="/admin">Панель управления</a>
+
+    <details class="admin-nav-group" <%= groupActive(['moderation','admin-reports']) ? 'open' : '' %>>
+      <summary>Обзор</summary>
+      <a class="<%= navClass(page, 'moderation') %>" href="/moderation">Очереди проверки</a>
+      <a class="<%= navClass(page, 'admin-reports') %>" href="/admin/reports">Жалобы</a>
+    </details>
+
+    <details class="admin-nav-group" <%= groupActive(['admin-articles','admin-categories','admin-sources','admin-comments']) ? 'open' : '' %>>
+      <summary>База знаний</summary>
+      <a class="<%= navClass(page, 'admin-articles') %>" href="/admin/articles">Материалы</a>
+      <a class="<%= navClass(page, 'admin-categories') %>" href="/admin/categories">Разделы Wiki</a>
+      <a class="<%= navClass(page, 'admin-sources') %>" href="/admin/sources">Источники и нормативы</a>
+      <a class="<%= navClass(page, 'moderation') %>" href="/moderation">Предложения правок</a>
+      <a class="<%= navClass(page, 'admin-comments') %>" href="/admin/comments">Комментарии</a>
+    </details>
+
+    <details class="admin-nav-group" <%= groupActive(['admin-products','admin-store-categories','admin-orders','admin-suppliers']) ? 'open' : '' %>>
+      <summary>Магазин</summary>
+      <a class="<%= navClass(page, 'admin-products') %>" href="/admin/products">Товары</a>
+      <a class="<%= navClass(page, 'admin-store-categories') %>" href="/admin/store-categories">Категории</a>
+      <a class="<%= navClass(page, 'admin-orders') %>" href="/admin/orders">Обработка заказов</a>
+      <a class="<%= navClass(page, 'admin-suppliers') %>" href="/admin/suppliers">Заявки поставщиков</a>
+    </details>
+
+    <details class="admin-nav-group" <%= groupActive(['admin-livestock','admin-fields','admin-dictionaries','admin-reference']) ? 'open' : '' %>>
+      <summary>Учет</summary>
+      <a class="<%= navClass(page, 'admin-livestock') %>" href="/admin/livestock">Животные пользователей</a>
+      <a class="<%= navClass(page, 'admin-fields') %>" href="/admin/fields">Поля пользователей</a>
+      <a class="<%= navClass(page, 'admin-reference') %>" href="/admin/reference">Виды, породы, культуры</a>
+      <a class="<%= navClass(page, 'admin-dictionaries') %>" href="/admin/dictionaries">Корма и удобрения</a>
+    </details>
+
+    <details class="admin-nav-group" <%= groupActive(['admin-users','admin-roles']) ? 'open' : '' %>>
+      <summary>Доступ</summary>
+      <a class="<%= navClass(page, 'admin-users') %>" href="/admin/users">Пользователи</a>
+      <a class="<%= navClass(page, 'admin-roles') %>" href="/admin/roles">Роли и права</a>
+    </details>
+
+    <details class="admin-nav-group" <%= groupActive(['admin-notifications','admin-audit','admin-settings']) ? 'open' : '' %>>
+      <summary>Служебное</summary>
+      <a class="<%= navClass(page, 'admin-notifications') %>" href="/admin/notifications">Уведомления</a>
+      <a class="<%= navClass(page, 'admin-audit') %>" href="/admin/audit">Журнал действий</a>
+      <a class="<%= navClass(page, 'admin-settings') %>" href="/admin/settings">Настройки</a>
+    </details>
+  </nav>
+</aside>

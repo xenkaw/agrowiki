@@ -1,0 +1,60 @@
+<div class="stack">
+  <div class="page-head"><div><div class="page-kicker">Администрирование</div><h1 class="page-title">Справочники</h1><p class="page-subtitle">Корма, удобрения, СЗР, семена и другие позиции для учета и рекомендаций.</p></div></div>
+  <div class="grid main-side">
+    <main class="stack">
+      <div class="card table-card"><div class="table-toolbar"><h3>Корма</h3><div class="toolbar-actions"><div class="search-inline"><span>Поиск</span><input type="search" placeholder="Название, тип, источник" data-table-search></div></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Название</th><th>Тип</th><th>Источник</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
+        <% feeds.forEach((item) => { %><tr><td><strong><%= item.title %></strong><br><small class="muted"><%= excerpt(item.nutrient_note, 120) %></small></td><td><span class="badge badge-outline"><%= statusText(item.feed_type) %></span><br><small class="muted"><%= item.unit %></small></td><td><%= item.source_title || '—' %></td><td><span class="badge badge-<%= item.is_active ? 'success' : 'warning' %>"><%= item.is_active ? 'Активно' : 'Скрыто' %></span></td><td><button class="button button-secondary button-sm" type="button" data-open-modal="feedModal<%= item.id %>">Изменить</button></td></tr><% }) %>
+        <% if (!feeds.length) { %><tr data-empty-row><td colspan="5" class="muted">Корма пока не добавлены.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="5" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+      </tbody></table></div></div>
+      <div class="card table-card"><div class="table-toolbar"><h3>Удобрения, СЗР и семена</h3><div class="toolbar-actions"><div class="search-inline"><span>Поиск</span><input type="search" placeholder="Название, действующее вещество" data-table-search></div></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Название</th><th>Тип</th><th>Источник</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
+        <% inputs.forEach((item) => { %><tr><td><strong><%= item.title %></strong><br><small class="muted"><%= item.active_substance || '—' %> · <%= excerpt(item.application_note, 110) %></small></td><td><span class="badge badge-outline"><%= statusText(item.input_type) %></span><br><small class="muted"><%= item.unit %></small></td><td><%= item.source_title || '—' %></td><td><span class="badge badge-<%= item.is_active ? 'success' : 'warning' %>"><%= item.is_active ? 'Активно' : 'Скрыто' %></span></td><td><button class="button button-secondary button-sm" type="button" data-open-modal="agroInputModal<%= item.id %>">Изменить</button></td></tr><% }) %>
+        <% if (!inputs.length) { %><tr data-empty-row><td colspan="5" class="muted">Позиции пока не добавлены.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="5" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+      </tbody></table></div></div>
+    </main>
+    <aside class="stack">
+      <div class="card form-card"><h3 class="gov-section-title">Добавить корм</h3><form class="form-grid" method="post" action="/admin/dictionaries/feed"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Название<input class="input" name="title" required></label><label>Тип<select class="select" name="feed_type"><option value="roughage">Грубый корм</option><option value="concentrate">Концентрат</option><option value="mineral">Минеральная добавка</option><option value="premix">Премикс</option><option value="silage">Силос/сенаж</option><option value="other">Другое</option></select></label><label>Ед. изм.<input class="input" name="unit" value="кг"></label><label>Описание<textarea class="textarea" name="nutrient_note"></textarea></label><label>Источник<select class="select" name="source_id"><option value="">Не выбран</option><% sources.forEach((src) => { %><option value="<%= src.id %>"><%= src.title %></option><% }) %></select></label><div class="form-actions"><button class="button button-primary" type="submit">Добавить</button></div></form></div>
+      <div class="card form-card"><h3 class="gov-section-title">Добавить удобрение / СЗР</h3><form class="form-grid" method="post" action="/admin/dictionaries/input"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Название<input class="input" name="title" required></label><label>Тип<select class="select" name="input_type"><option value="fertilizer">Удобрение</option><option value="plant_protection">СЗР</option><option value="seed">Семена</option><option value="water">Полив</option><option value="other">Другое</option></select></label><label>Ед. изм.<input class="input" name="unit" value="кг"></label><label>Действующее вещество<input class="input" name="active_substance"></label><label>Описание<textarea class="textarea" name="application_note"></textarea></label><label>Источник<select class="select" name="source_id"><option value="">Не выбран</option><% sources.forEach((src) => { %><option value="<%= src.id %>"><%= src.title %></option><% }) %></select></label><div class="form-actions"><button class="button button-primary" type="submit">Добавить</button></div></form></div>
+    </aside>
+  </div>
+</div>
+
+<% feeds.forEach((item) => { %>
+  <div class="modal-backdrop" id="feedModal<%= item.id %>" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head"><h3 style="margin:0;">Редактирование корма</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <form class="form-grid" method="post" action="/admin/dictionaries/feed/<%= item.id %>/update">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <section class="form-section">
+            <h3><%= item.title %></h3>
+            <div class="grid grid-3"><label>Название<input class="input" name="title" value="<%= item.title %>" required></label><label>Тип<select class="select" name="feed_type"><% ['roughage','concentrate','mineral','premix','silage','other'].forEach((type) => { %><option value="<%= type %>" <%= item.feed_type === type ? 'selected' : '' %>><%= statusText(type) %></option><% }) %></select></label><label>Ед. изм.<input class="input" name="unit" value="<%= item.unit %>"></label></div>
+            <label>Описание<textarea class="textarea" name="nutrient_note"><%= item.nutrient_note || '' %></textarea></label>
+            <div class="grid grid-2"><label>Источник<select class="select" name="source_id"><option value="">Источник не выбран</option><% sources.forEach((src) => { %><option value="<%= src.id %>" <%= Number(item.source_id) === Number(src.id) ? 'selected' : '' %>><%= src.title %></option><% }) %></select></label><label>Статус<select class="select" name="is_active"><option value="1" <%= item.is_active ? 'selected' : '' %>>Активно</option><option value="0" <%= !item.is_active ? 'selected' : '' %>>Скрыто</option></select></label></div>
+          </section>
+          <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% }) %>
+
+<% inputs.forEach((item) => { %>
+  <div class="modal-backdrop" id="agroInputModal<%= item.id %>" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head"><h3 style="margin:0;">Редактирование позиции</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <form class="form-grid" method="post" action="/admin/dictionaries/input/<%= item.id %>/update">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <section class="form-section">
+            <h3><%= item.title %></h3>
+            <div class="grid grid-3"><label>Название<input class="input" name="title" value="<%= item.title %>" required></label><label>Тип<select class="select" name="input_type"><% ['fertilizer','plant_protection','seed','water','other'].forEach((type) => { %><option value="<%= type %>" <%= item.input_type === type ? 'selected' : '' %>><%= statusText(type) %></option><% }) %></select></label><label>Ед. изм.<input class="input" name="unit" value="<%= item.unit %>"></label></div>
+            <label>Действующее вещество<input class="input" name="active_substance" value="<%= item.active_substance || '' %>"></label>
+            <label>Описание<textarea class="textarea" name="application_note"><%= item.application_note || '' %></textarea></label>
+            <div class="grid grid-2"><label>Источник<select class="select" name="source_id"><option value="">Источник не выбран</option><% sources.forEach((src) => { %><option value="<%= src.id %>" <%= Number(item.source_id) === Number(src.id) ? 'selected' : '' %>><%= src.title %></option><% }) %></select></label><label>Статус<select class="select" name="is_active"><option value="1" <%= item.is_active ? 'selected' : '' %>>Активно</option><option value="0" <%= !item.is_active ? 'selected' : '' %>>Скрыто</option></select></label></div>
+          </section>
+          <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% }) %>

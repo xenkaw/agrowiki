@@ -1,0 +1,42 @@
+<section class="section-tight">
+  <div class="container stack">
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Личный кабинет</div>
+        <h1 class="page-title">История заказов</h1>
+        <p class="page-subtitle">Статусы и состав оформленных заказов. Статус меняет только администратор магазина.</p>
+      </div>
+      <a class="button button-secondary" href="/store">В магазин</a>
+    </div>
+    <div class="stack">
+      <% orders.forEach((order) => { const items = orderItems.filter((item) => item.order_id === order.id); %>
+        <article class="card feature-card" style="min-height:auto;">
+          <div class="space-between">
+            <div><h3 style="margin:0;">Заказ №<%= order.id %></h3><p class="muted" style="margin:6px 0 0;"><%= dateRu(order.created_at) %> · <%= order.delivery_method || 'получение по согласованию' %></p></div>
+            <span class="badge badge-<%= statusClass(order.status) %>"><%= statusText(order.status) %></span>
+          </div>
+          <div class="details-list" style="margin-top:14px;">
+            <div><span>Получатель</span><strong><%= order.customer_name %></strong></div>
+            <div><span>Телефон</span><strong><%= order.phone %></strong></div>
+            <div><span>Email</span><strong><%= order.customer_email || currentUser.email %></strong></div>
+            <div><span>Адрес</span><strong><%= order.address %></strong></div>
+          </div>
+          <div class="event-list" style="margin-top:16px;">
+            <% items.forEach((item) => { %>
+              <div class="event-item"><strong><%= item.title %><% if (item.supplier_name) { %><small><%= item.supplier_name %> · УНП <%= item.supplier_unp %></small><% } %></strong><span><%= item.quantity %> × <%= money(item.price) %></span></div>
+            <% }) %>
+          </div>
+          <% if (order.sellerRequisites) { %>
+            <div class="tabs-note">
+              <strong><%= order.sellerRequisites.organization_name || 'AgroWiki' %></strong><br>
+              <span>УНП: <%= order.sellerRequisites.unp || '—' %></span><br>
+              <span><%= order.sellerRequisites.bank_account || '' %><% if (order.sellerRequisites.bank_name) { %> · <%= order.sellerRequisites.bank_name %><% } %></span>
+            </div>
+          <% } %>
+          <p class="price"><%= money(order.total) %></p>
+        </article>
+      <% }) %>
+      <% if (!orders.length) { %><div class="card empty-card"><h3>Заказов пока нет</h3><p class="muted">После оформления они появятся здесь.</p><a class="button button-primary" href="/store">Открыть магазин</a></div><% } %>
+    </div>
+  </div>
+</section>

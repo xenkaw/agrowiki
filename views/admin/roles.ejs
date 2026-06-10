@@ -1,0 +1,50 @@
+<div class="stack">
+  <div class="page-head"><div><div class="page-kicker">Администрирование</div><h1 class="page-title">Роли и права</h1><p class="page-subtitle">Настройка названий ролей и набора прав для административного контроля доступа.</p></div><a class="button button-secondary" href="/admin/users">Пользователи</a></div>
+  <div class="grid main-side">
+    <main class="card table-card">
+      <div class="table-toolbar"><div><h3>Реестр ролей</h3><small class="muted">Системные slug не меняются, чтобы не ломать маршруты.</small></div><div class="toolbar-actions"><div class="search-inline"><span>Поиск</span><input type="search" placeholder="Роль или право" data-table-search></div><button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button></div></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Роль</th><th>Пользователей</th><th>Права</th><th>Настройка</th></tr></thead><tbody>
+        <% roles.forEach((role) => { const selected = rolePermissions[role.id] || []; %>
+          <tr>
+            <td><strong><%= role.name %></strong><small><%= role.slug %></small></td>
+            <td><%= role.users_count || 0 %></td>
+            <td><% selected.forEach((slug) => { %><span class="badge badge-outline"><%= slug %></span> <% }) %><% if (!selected.length) { %><span class="muted">Права не назначены</span><% } %></td>
+            <td><button class="button button-secondary button-sm" type="button" data-open-modal="roleModal<%= role.id %>">Изменить</button></td>
+          </tr>
+        <% }) %>
+        <% if (!roles.length) { %><tr data-empty-row><td colspan="4" class="muted">Роли не найдены.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="4" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+      </tbody></table></div>
+    </main>
+    <aside class="card form-card keep-aside"><h3 class="gov-section-title">Новое право</h3><p class="muted">Права используются для учета и документации доступа. Маршруты по-прежнему защищены системными ролями.</p><form class="form-grid" method="post" action="/admin/roles/permissions"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Slug права<input class="input" name="slug" placeholder="module.action" required></label><label>Название<input class="input" name="name" required></label><div class="form-actions"><button class="button button-primary" type="submit">Добавить</button></div></form></aside>
+  </div>
+</div>
+
+<% roles.forEach((role) => { const selected = rolePermissions[role.id] || []; %>
+  <div class="modal-backdrop" id="roleModal<%= role.id %>" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="margin:0;">Настройка роли</h3>
+        <button class="close-modal" type="button" data-close-modal>×</button>
+      </div>
+      <div class="modal-body">
+        <form method="post" action="/admin/roles/<%= role.id %>/update" class="form-grid">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <section class="form-section">
+            <h3><%= role.slug %></h3>
+            <label>Название роли<input class="input" name="name" value="<%= role.name %>" required></label>
+            <div class="role-checks">
+              <% permissions.forEach((permission) => { %>
+                <label>
+                  <input type="checkbox" name="permissions" value="<%= permission.slug %>" <%= selected.includes(permission.slug) ? 'checked' : '' %>>
+                  <span><%= permission.name %></span>
+                  <small><%= permission.slug %></small>
+                </label>
+              <% }) %>
+            </div>
+          </section>
+          <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% }) %>

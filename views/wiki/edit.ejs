@@ -1,0 +1,28 @@
+<div class="stack">
+  <div class="page-head"><div><a class="button button-ghost" href="/wiki/articles/<%= article.slug %>">← К статье</a><div class="page-kicker" style="margin-top:14px;">AgroWiki</div><h1 class="page-title">Редактирование статьи</h1><p class="page-subtitle">Изменения сохраняются в истории версий.</p></div></div>
+  <form method="post" action="/wiki/articles/<%= article.id %>/edit" class="card form-card form-grid" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <section class="form-section">
+      <h3>Паспорт статьи</h3>
+      <label>Раздел<select class="select" name="category_id" required><% categories.forEach((cat) => { %><option value="<%= cat.id %>" <%= cat.id === article.category_id ? 'selected' : '' %>><%= statusText(cat.section) %> · <%= cat.name %></option><% }) %></select></label>
+      <label>Заголовок<input class="input" name="title" value="<%= article.title %>" required></label>
+      <label>Краткое описание<textarea class="textarea" name="summary" required><%= article.summary %></textarea></label>
+    </section>
+    <section class="form-section">
+      <h3>Изображение</h3>
+      <div class="grid grid-2"><label class="file-control">Новое изображение<input class="input" type="file" name="article_image" accept="image/png,image/jpeg,image/webp,image/gif"><small>Если выбрать файл, он заменит текущее изображение.</small></label><label>Ссылка на изображение<input class="input" name="image_url" value="<%= article.image_url || '' %>"></label></div>
+      <% if (article.image_url) { %><div class="article-edit-preview"><img src="<%= article.image_url %>" alt=""><label class="checkbox-row"><input type="checkbox" name="remove_image" value="1"> Убрать изображение</label></div><% } %>
+    </section>
+    <section class="form-section">
+      <h3>Содержание</h3>
+      <label>Основной текст<textarea class="textarea textarea-tall" name="content" required><%= article.content %></textarea></label>
+      <label>Комментарий к версии<input class="input" name="change_note" placeholder="Что изменено"></label>
+    </section>
+    <section class="form-section">
+      <h3>Добавить новый источник</h3>
+      <div class="grid grid-3"><label>Тип источника<select class="select" name="source_type"><option value="web">Веб-источник</option><option value="tnpa_rb">ТНПА РБ</option><option value="scientific_article">Научная статья</option><option value="book">Учебник/монография</option><option value="methodical">Методические рекомендации</option></select></label><label>Новый источник<input class="input" name="source_title" placeholder="Название"></label><label>Ссылка<input class="input" type="url" name="official_url" placeholder="https://..."></label></div>
+    </section>
+    <div class="form-actions"><button class="button button-primary" type="submit">Сохранить изменения</button></div>
+  </form>
+  <div class="card table-card"><div class="table-toolbar"><h3>Источники статьи</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Название</th><th>Тип</th><th>Год</th></tr></thead><tbody><% sources.forEach((source) => { %><tr><td><strong><%= source.title %></strong></td><td><%= statusText(source.source_type) %></td><td><%= source.source_year || '—' %></td></tr><% }) %><% if (!sources.length) { %><tr><td colspan="3" class="muted">Источники пока не добавлены.</td></tr><% } %></tbody></table></div></div>
+</div>

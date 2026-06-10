@@ -1,0 +1,30 @@
+<%
+  const cp = String(page || '');
+  const grp = (items) => items.some(i => cp === i);
+%>
+<aside class="sidebar admin-sidebar">
+  <div class="sidebar-block admin-sidebar-head">
+    <div class="eyebrow">Редакция</div>
+    <strong><%= currentUser ? currentUser.name : 'Редактор' %></strong>
+    <small class="muted">Создание и управление материалами AgroWiki.</small>
+  </div>
+  <nav class="sidebar-nav admin-nav admin-nav-structured">
+    <a class="admin-root-link <%= navClass(page, 'editor') %>" href="/editor">Обзор материалов</a>
+
+    <details class="admin-nav-group" open>
+      <summary>Статьи</summary>
+      <a class="<%= navClass(page, 'editor-new') %>" href="/editor/articles/new">Написать статью</a>
+      <a class="<%= navClass(page, 'editor-drafts') %>" href="/editor?status=draft">Черновики</a>
+      <a class="<%= navClass(page, 'editor-pending') %>" href="/editor?status=pending">На проверке</a>
+      <a class="<%= navClass(page, 'editor-published') %>" href="/editor?status=published">Опубликовано</a>
+    </details>
+
+    <details class="admin-nav-group" <%= grp(['editor-versions']) ? 'open' : '' %>>
+      <summary>Служебное</summary>
+      <a class="<%= navClass(page, 'moderation') %>" href="/moderation">Очередь правок</a>
+      <% if (currentUser && currentUser.roles.includes('admin')) { %>
+        <a href="/admin">Панель администратора</a>
+      <% } %>
+    </details>
+  </nav>
+</aside>

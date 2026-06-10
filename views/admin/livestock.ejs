@@ -1,0 +1,92 @@
+<div class="stack">
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Администрирование</div>
+      <h1 class="page-title">Учет животных</h1>
+      <p class="page-subtitle">Административный просмотр и служебная корректировка карточек животных по хозяйствам.</p>
+    </div>
+  </div>
+
+  <div class="grid main-side">
+    <main class="card table-card">
+      <div class="table-toolbar">
+        <h3>Животные</h3>
+        <div class="toolbar-actions">
+          <div class="search-inline"><span>Поиск</span><input type="search" placeholder="ID, кличка, хозяйство, статус" data-table-search></div>
+          <button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Животное</th><th>Хозяйство</th><th>Параметры</th><th>Статус</th><th>Действия</th></tr></thead>
+          <tbody>
+            <% animals.forEach((animal) => { %>
+              <tr>
+                <td>
+                  <div class="object-title">
+                    <div class="photo-box" data-label="Фото"><% if (animal.photo_url) { %><img src="<%= animal.photo_url %>" alt=""><% } %></div>
+                    <div><strong><%= animal.identifier %> · <%= animal.name %></strong><small><%= animal.species %> · <%= animal.breed || 'порода не указана' %></small></div>
+                  </div>
+                </td>
+                <td><%= animal.farm_name %><br><small class="muted"><%= animal.owner_name %></small></td>
+                <td><%= animal.birth_date ? dateRu(animal.birth_date) : '—' %><br><small class="muted">Вес: <%= animal.last_weight || '—' %> кг</small></td>
+                <td><span class="badge badge-<%= statusClass(animal.status) %>"><%= statusText(animal.status) %></span></td>
+                <td>
+                  <div class="row-actions">
+                    <form method="post" action="/admin/livestock/<%= animal.id %>/status" class="compact-form">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <select class="select input-sm" name="status"><% ['calf','replacement','lactation','fattening','dry','sick','sold'].forEach((status) => { %><option value="<%= status %>" <%= animal.status === status ? 'selected' : '' %>><%= statusText(status) %></option><% }) %></select>
+                      <button class="button button-secondary button-sm" type="submit">Статус</button>
+                    </form>
+                    <button class="button button-ghost button-sm" type="button" data-open-modal="animalAdminModal<%= animal.id %>">Карточка</button>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (!animals.length) { %><tr data-empty-row><td colspan="5" class="muted">Животных пока нет.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="5" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <aside class="card form-card">
+      <h3 class="gov-section-title">Добавить животное</h3>
+      <form class="form-grid" method="post" action="/admin/livestock" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Хозяйство<select class="select" name="farm_id"><% farms.forEach((farm) => { %><option value="<%= farm.id %>"><%= farm.name %> · <%= farm.owner_name %></option><% }) %></select></label>
+        <div class="grid grid-2"><label>ID<input class="input" name="identifier" required></label><label>Кличка<input class="input" name="name" required></label></div>
+        <div class="grid grid-2"><label>Вид<input class="input" name="species" value="КРС"></label><label>Порода<input class="input" name="breed"></label></div>
+        <div class="grid grid-2"><label>Дата рождения<input class="input" type="date" name="birth_date"></label><label>Вес<input class="input" type="number" step="0.1" name="weight_kg"></label></div>
+        <label>Статус<select class="select" name="status"><option value="lactation">Лактация</option><option value="calf">Теленок</option><option value="replacement">Ремонт</option><option value="fattening">Откорм</option><option value="dry">Сухостой</option><option value="sick">Болеет</option></select></label>
+        <label class="file-control">Фото<input class="input" type="file" name="animal_photo" accept="image/png,image/jpeg,image/webp,image/gif"><small>Фото добавляется только при выборе файла.</small></label>
+        <label>Заметки<textarea class="textarea" name="notes"></textarea></label>
+        <div class="form-actions"><button class="button button-primary" type="submit">Добавить</button></div>
+      </form>
+    </aside>
+  </div>
+</div>
+
+<% animals.forEach((animal) => { %>
+  <div class="modal-backdrop" id="animalAdminModal<%= animal.id %>" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head"><h3 style="margin:0;">Карточка животного</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <form class="form-grid" method="post" action="/admin/livestock/<%= animal.id %>/update" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <section class="form-section">
+            <h3><%= animal.identifier %> · <%= animal.name %></h3>
+            <label>Хозяйство<select class="select" name="farm_id"><% farms.forEach((farm) => { %><option value="<%= farm.id %>" <%= Number(farm.id) === Number(animal.farm_id) ? 'selected' : '' %>><%= farm.name %> · <%= farm.owner_name %></option><% }) %></select></label>
+            <div class="grid grid-2"><label>ID<input class="input" name="identifier" value="<%= animal.identifier %>" required></label><label>Кличка<input class="input" name="name" value="<%= animal.name %>" required></label></div>
+            <div class="grid grid-2"><label>Вид<input class="input" name="species" value="<%= animal.species %>" required></label><label>Порода<input class="input" name="breed" value="<%= animal.breed || '' %>"></label></div>
+            <div class="grid grid-2"><label>Дата рождения<input class="input" type="date" name="birth_date" value="<%= animal.birth_date ? String(animal.birth_date).slice(0, 10) : '' %>"></label><label>Статус<select class="select" name="status"><% ['calf','replacement','lactation','fattening','dry','sick','sold'].forEach((status) => { %><option value="<%= status %>" <%= animal.status === status ? 'selected' : '' %>><%= statusText(status) %></option><% }) %></select></label></div>
+            <label class="file-control">Новое фото<input class="input" type="file" name="animal_photo" accept="image/png,image/jpeg,image/webp,image/gif"><small>Загруженное фото заменит текущее.</small></label>
+            <label>Ссылка на фото<input class="input" name="photo_url" value="<%= animal.photo_url || '' %>"></label>
+            <label class="checkbox-line"><input type="checkbox" name="remove_photo" value="1"> удалить фото из карточки</label>
+            <label>Заметки<textarea class="textarea" name="notes"><%= animal.notes || '' %></textarea></label>
+          </section>
+          <div class="form-actions"><button class="button button-primary" type="submit">Сохранить карточку</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% }) %>

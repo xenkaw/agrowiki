@@ -1,0 +1,42 @@
+<section class="auth-page">
+  <!-- Form panel -->
+  <div class="auth-form-panel">
+    <div class="auth-form-inner" style="max-width:480px;">
+      <div class="auth-logo">
+        <div class="auth-logo-mark">A</div>
+        <span class="auth-logo-name">AgroWiki</span>
+      </div>
+      <h1 class="auth-form-title">Создать хозяйство</h1>
+      <p class="auth-form-sub">После регистрации будет доступен личный дэшборд учёта животных, полей и заказов.</p>
+
+      <form method="post" action="/register" class="form-grid">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid grid-2">
+          <label>Имя<input class="input" name="name" required placeholder="Иван Петров" autocomplete="name"></label>
+          <label>Email<input class="input" type="email" name="email" required placeholder="mail@example.com" autocomplete="email"></label>
+        </div>
+        <div class="grid grid-2">
+          <label>Телефон<input class="input" name="phone" placeholder="+375 (XX) XXX-XX-XX" autocomplete="tel"></label>
+          <label>Пароль<input class="input" type="password" name="password" required minlength="6" placeholder="Минимум 6 символов" autocomplete="new-password"></label>
+        </div>
+        <div class="grid grid-2">
+          <label>Название хозяйства<input class="input" name="farm_name" required placeholder='АгроКомплекс «Заря»'></label>
+          <label>Регион<input class="input" name="region" placeholder="Минская область"></label>
+        </div>
+        <button class="button button-primary" type="submit" style="width:100%;justify-content:center;min-height:48px;font-size:16px;background:var(--wm-green);">Создать аккаунт</button>
+      </form>
+
+      <div class="auth-switch">
+        Уже есть аккаунт? <a href="/login">Войти</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo panel -->
+  <div class="auth-photo-panel">
+    <img src="https://images.unsplash.com/photo-1500076656116-558758c991c1?w=900&q=85&auto=format&fit=crop" alt="Поля">
+    <div class="auth-photo-overlay">
+      <p class="auth-photo-quote">«AgroWiki объединяет знания, учёт и закупки в одной платформе для современного фермера»</p>
+    </div>
+  </div>
+</section>

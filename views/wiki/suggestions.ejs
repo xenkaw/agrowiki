@@ -1,0 +1,35 @@
+<div class="stack">
+  <div class="muted" style="font-size:14px;display:flex;gap:8px;flex-wrap:wrap;"><a href="/wiki">Вики</a><span>›</span><a href="/wiki/articles/<%= article.slug %>"><%= article.title %></a><span>›</span><span>Все предложения</span></div>
+  <header class="stack-sm">
+    <h1 class="page-title">Предложения к статье «<%= article.title %>»</h1>
+    <p><a href="/wiki/articles/<%= article.slug %>#edits" class="button button-secondary">← Вернуться к статье</a></p>
+  </header>
+  <% if (!suggestions.length) { %>
+    <div class="card feature-card" style="min-height:auto;"><h3>Предложений нет</h3><p>Пока никто не предложил изменений к этой статье.</p></div>
+  <% } else { %>
+  <div class="event-list">
+    <% suggestions.forEach((s) => { %>
+      <div class="event-item align-start">
+        <div>
+          <strong><%= statusText(s.type) %>: <%= excerpt(s.proposed_text, 200) %></strong>
+          <small><%= s.user_name %> · <%= s.justification %></small>
+          <% if (s.source_title || s.source_url) { %><small>Источник: <% if (s.source_url) { %><a href="<%= s.source_url %>" target="_blank" rel="noopener noreferrer" class="text-primary"><%= s.source_title || s.source_url %></a><% } else { %><%= s.source_title %><% } %></small><% } %>
+          <div class="vote-row" style="margin-top:10px;">
+            <% if (currentUser) { ['support','against','clarify'].forEach((vote) => { %>
+              <form method="post" action="/wiki/suggestions/<%= s.id %>/vote" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="vote" value="<%= vote %>">
+                <button class="button button-ghost button-sm" type="submit"><%= statusText(vote) %></button>
+              </form>
+            <% }) } %>
+          </div>
+        </div>
+        <div style="display:grid;gap:6px;justify-items:end;">
+          <span class="badge badge-<%= statusClass(s.status) %>"><%= statusText(s.status) %></span>
+          <small class="muted">за: <%= s.support_count || 0 %> · против: <%= s.against_count || 0 %> · уточнить: <%= s.clarify_count || 0 %></small>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+  <% } %>
+</div>

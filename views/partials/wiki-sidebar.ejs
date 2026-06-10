@@ -1,0 +1,70 @@
+<aside class="sidebar wiki-sidebar" id="wiki-sidebar-panel">
+  <div class="sidebar-block" style="display:flex;align-items:center;gap:8px;">
+    <form class="search-inline" action="/wiki" method="get" style="flex:1;"><span>Поиск</span><input type="search" name="q" value="<%= typeof search !== 'undefined' ? search : '' %>" placeholder="По базе знаний"></form>
+    <button type="button" id="wiki-sidebar-toggle" class="wiki-sidebar-collapse-btn" aria-label="Свернуть боковую панель" title="Свернуть">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+  </div>
+  <nav class="wiki-tree">
+    <div class="tree-group">
+      <strong>
+        <%# Cow face — livestock icon %>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+          <circle cx="12" cy="13" r="7"/>
+          <path d="M8.5 7.5c-.8-1.8.2-4 2.2-3.5"/>
+          <path d="M15.5 7.5c.8-1.8-.2-4-2.2-3.5"/>
+          <ellipse cx="12" cy="16.2" rx="2.8" ry="1.8"/>
+          <path d="M10 11.5h.01M14 11.5h.01"/>
+        </svg>
+        Животноводство
+      </strong>
+      <a href="/wiki?category=krs">КРС</a><a href="/wiki?category=svini">Свиньи</a><a href="/wiki?category=ptica">Птица</a><a href="/wiki?category=kormlenie">Кормление</a><a href="/wiki?category=bolezni">Болезни</a>
+    </div>
+    <div class="tree-group">
+      <strong>
+        <%# Wheat stalk — crop icon %>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+          <path d="M12 22V10"/>
+          <path d="M12 10c0 0-4-2-4-6 0 0 4 0 4 6z"/>
+          <path d="M12 10c0 0 4-2 4-6 0 0-4 0-4 6z"/>
+          <path d="M12 14c0 0-3-1.5-3-4.5 0 0 3 0 3 4.5z"/>
+          <path d="M12 14c0 0 3-1.5 3-4.5 0 0-3 0-3 4.5z"/>
+          <path d="M12 18c0 0-2-1-2-3 0 0 2 0 2 3z"/>
+          <path d="M12 18c0 0 2-1 2-3 0 0-2 0-2 3z"/>
+        </svg>
+        Растениеводство
+      </strong>
+      <a href="/wiki?category=pshenica">Пшеница</a><a href="/wiki?category=kartofel">Картофель</a><a href="/wiki?category=kukuruza">Кукуруза</a><a href="/wiki?category=pochvy">Почвы</a><a href="/wiki?category=szr">СЗР</a>
+    </div>
+  </nav>
+</aside>
+
+<button type="button" id="wiki-sidebar-restore" class="wiki-sidebar-restore-btn" aria-label="Раскрыть боковую панель" style="display:none;" title="Показать меню Wiki">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+</button>
+
+<script>
+(function() {
+  const KEY = 'wiki_sidebar_collapsed';
+  const sidebar = document.getElementById('wiki-sidebar-panel');
+  const toggle = document.getElementById('wiki-sidebar-toggle');
+  const restore = document.getElementById('wiki-sidebar-restore');
+  if (!sidebar || !toggle || !restore) return;
+
+  function collapse() {
+    sidebar.classList.add('wiki-sidebar--collapsed');
+    restore.style.display = 'flex';
+    localStorage.setItem(KEY, '1');
+  }
+  function expand() {
+    sidebar.classList.remove('wiki-sidebar--collapsed');
+    restore.style.display = 'none';
+    localStorage.setItem(KEY, '0');
+  }
+
+  toggle.addEventListener('click', collapse);
+  restore.addEventListener('click', expand);
+
+  if (localStorage.getItem(KEY) === '1') collapse();
+})();
+</script>

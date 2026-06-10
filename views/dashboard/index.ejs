@@ -1,0 +1,240 @@
+<div class="stack" style="gap:20px;">
+
+  <%/* ── Hero header ── */%>
+  <div class="dash-overview-hero">
+    <div>
+      <div class="page-kicker">Дэшборд хозяйства</div>
+      <h1><%= farm.name %></h1>
+      <p><% if (farm.region) { %><%= farm.region %> · <% } %><%= farm.farm_type ? statusText(farm.farm_type) : 'Хозяйство' %> · <span style="color:var(--primary);">сегодня <%= new Date().toLocaleDateString('ru-RU', {day:'numeric', month:'long'}) %></span></p>
+    </div>
+    <div class="dash-hero-actions">
+      <a class="button button-secondary" href="/wiki">База знаний</a>
+      <a class="button button-primary" href="/recommendations">
+        Рекомендации<% if (recommendations.length) { %><span class="nav-badge"><%= recommendations.length %></span><% } %>
+      </a>
+    </div>
+  </div>
+
+  <%/* ── Quick nav ── */%>
+  <div class="dash-quick-nav">
+    <a class="dash-quick-chip" href="/animals">
+      <%# Cow face %>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="13" r="7"/>
+        <path d="M8.5 7.5c-.8-1.8.2-4 2.2-3.5"/>
+        <path d="M15.5 7.5c.8-1.8-.2-4-2.2-3.5"/>
+        <ellipse cx="12" cy="16.2" rx="2.8" ry="1.8"/>
+        <path d="M10 11.5h.01M14 11.5h.01"/>
+      </svg>
+      Животные
+    </a>
+    <a class="dash-quick-chip" href="/fields">
+      <%# Three crop rows %>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 7c2.5-2 4 1.5 8 1.5s5.5-3.5 8-1.5"/>
+        <path d="M2 12c2.5-2 4 1.5 8 1.5s5.5-3.5 8-1.5"/>
+        <path d="M2 17c2.5-2 4 1.5 8 1.5s5.5-3.5 8-1.5"/>
+      </svg>
+      Поля
+    </a>
+    <a class="dash-quick-chip" href="/recommendations">
+      <%# Lightbulb %>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a7 7 0 0 1 5 12c-.8.9-1.3 1.9-1 3H8c.3-1.1-.2-2.1-1-3a7 7 0 0 1 5-12z"/>
+        <path d="M9 17h6"/>
+        <path d="M10 20h4"/>
+      </svg>
+      Рекомендации
+    </a>
+    <a class="dash-quick-chip" href="/store">
+      <%# Store front %>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 0 1-8 0"/>
+      </svg>
+      Магазин
+    </a>
+    <a class="dash-quick-chip" href="/wiki">
+      <%# Open book %>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+      </svg>
+      База знаний
+    </a>
+  </div>
+
+  <%/* ── Stat tiles ── */%>
+  <div class="grid-tiles">
+    <a class="card stat-tile" href="/animals">
+      <div class="stat-tile-icon">
+        <%# Cow face %>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="7"/>
+          <path d="M8.5 7.5c-.8-1.8.2-4 2.2-3.5"/>
+          <path d="M15.5 7.5c.8-1.8-.2-4-2.2-3.5"/>
+          <ellipse cx="12" cy="16.2" rx="2.8" ry="1.8"/>
+          <path d="M10 11.5h.01M14 11.5h.01"/>
+        </svg>
+      </div>
+      <div class="stat-tile-val"><%= animalStats.total || 0 %></div>
+      <div class="stat-tile-label">Голов скота</div>
+      <div class="stat-tile-sub">Лактация: <%= animalStats.lactation || 0 %></div>
+    </a>
+    <a class="card stat-tile" href="/animals">
+      <div class="stat-tile-icon ti-danger">
+        <%# Alert triangle %>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <div class="stat-tile-val tv-danger"><%= animalStats.sick || 0 %></div>
+      <div class="stat-tile-label">На лечении</div>
+      <div class="stat-tile-sub ts-danger"><%= animalStats.sick ? 'Требует внимания' : 'Всё в норме' %></div>
+    </a>
+    <a class="card stat-tile" href="/fields">
+      <div class="stat-tile-icon ti-olive">
+        <%# Three crop rows %>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 7c2.5-2 4 1.5 8 1.5s5.5-3.5 8-1.5"/>
+          <path d="M2 12c2.5-2 4 1.5 8 1.5s5.5-3.5 8-1.5"/>
+          <path d="M2 17c2.5-2 4 1.5 8 1.5s5.5-3.5 8-1.5"/>
+        </svg>
+      </div>
+      <div class="stat-tile-val"><%= fieldStats.total || 0 %></div>
+      <div class="stat-tile-label">Полей</div>
+      <div class="stat-tile-sub"><%= Number(fieldStats.total_area || 0).toFixed(1) %> га в обработке</div>
+    </a>
+    <a class="card stat-tile" href="/orders">
+      <div class="stat-tile-icon ti-info">
+        <%# 3D package box %>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+      </div>
+      <div class="stat-tile-val"><%= ordersStats.total || 0 %></div>
+      <div class="stat-tile-label">Заказов</div>
+      <div class="stat-tile-sub">История закупок</div>
+    </a>
+  </div>
+
+  <%/* ── Main two-column ── */%>
+  <div class="grid main-side" style="align-items:start;">
+    <div class="stack">
+
+      <%/* Events */%>
+      <div class="section-card">
+        <div class="section-card-head">
+          <h3>Последние события</h3>
+          <a class="button button-ghost button-sm" href="/animals">Все животные →</a>
+        </div>
+        <div class="section-card-body">
+          <% if (events.length) { %>
+            <div class="ev-timeline">
+              <% events.forEach(function(event) {
+                var dotClass = '';
+                if (event.event_type === 'disease' || event.event_type === 'sick') dotClass = 'ed-danger';
+                else if (event.event_type === 'treatment') dotClass = 'ed-warning';
+                else if (event.event_type === 'vaccination' || event.event_type === 'inspection') dotClass = 'ed-info';
+              %>
+                <div class="ev-item">
+                  <div class="ev-dot-wrap"><div class="ev-dot <%= dotClass %>"></div></div>
+                  <div class="ev-body">
+                    <strong><%= event.title %></strong>
+                    <div class="ev-meta">
+                      <small><a href="/animals/<%= event.animal_id %>" style="color:var(--primary);"><%= event.animal_name %></a></small>
+                      <small style="color:var(--muted);">·</small>
+                      <small><%= dateRu(event.event_date) %></small>
+                    </div>
+                    <div style="margin-top:6px;"><span class="badge badge-outline" style="font-size:11px;padding:2px 7px;"><%= statusText(event.event_type) %></span></div>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <div style="text-align:center;padding:24px 0;">
+              <div style="font-size:36px;margin-bottom:10px;opacity:.4;">📋</div>
+              <p class="muted" style="margin:0;font-size:14px;">Событий пока нет.</p>
+              <a class="button button-secondary button-sm" href="/animals" style="margin-top:12px;display:inline-flex;">Добавить животное</a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <%/* Operations */%>
+      <div class="section-card">
+        <div class="section-card-head">
+          <h3>Операции по полям</h3>
+          <a class="button button-ghost button-sm" href="/fields">Все поля →</a>
+        </div>
+        <div class="section-card-body">
+          <% if (operations.length) { %>
+            <div class="ev-timeline">
+              <%
+                var opTagMap = {
+                  'treatment':   'ot-treatment',
+                  'fertilizing': 'ot-fertilizing',
+                  'harvesting':  'ot-harvesting',
+                  'watering':    'ot-watering',
+                  'inspection':  'ot-inspection'
+                };
+              %>
+              <% operations.forEach(function(op) { %>
+                <div class="ev-item">
+                  <div class="ev-dot-wrap"><div class="ev-dot ed-info"></div></div>
+                  <div class="ev-body">
+                    <strong><%= op.title %></strong>
+                    <div class="ev-meta">
+                      <span class="op-tag <%= opTagMap[op.operation_type] || '' %>"><%= statusText(op.operation_type) %></span>
+                      <small><a href="/fields/<%= op.field_id %>" style="color:var(--primary);"><%= op.field_name %></a></small>
+                      <small style="color:var(--muted);"><%= dateRu(op.operation_date) %></small>
+                    </div>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <div style="text-align:center;padding:24px 0;">
+              <div style="font-size:36px;margin-bottom:10px;opacity:.4;">🌱</div>
+              <p class="muted" style="margin:0;font-size:14px;">Операций пока нет.</p>
+              <a class="button button-secondary button-sm" href="/fields" style="margin-top:12px;display:inline-flex;">Добавить поле</a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <%/* Recommendations sidebar */%>
+    <aside>
+      <div class="section-card" style="position:sticky;top:20px;">
+        <div class="section-card-head">
+          <h3>Рекомендации</h3>
+          <a class="button button-ghost button-sm" href="/recommendations">Все →</a>
+        </div>
+        <% if (recommendations.length) { %>
+          <% recommendations.forEach(function(r, i) { %>
+            <div class="rec-sidebar-item">
+              <span class="badge badge-<%= statusClass(r.priority) %>" style="font-size:11px;padding:2px 8px;"><%= statusText(r.priority) %></span>
+              <div class="rec-sidebar-item-title"><%= r.title %></div>
+              <div class="rec-sidebar-item-sub"><%= statusText(r.target_type) %></div>
+            </div>
+          <% }) %>
+          <div class="section-card-foot">
+            <a class="button button-secondary button-sm" href="/recommendations">Все рекомендации</a>
+          </div>
+        <% } else { %>
+          <div style="padding:20px 16px;text-align:center;">
+            <div style="font-size:28px;margin-bottom:8px;opacity:.4;">💡</div>
+            <p class="muted" style="margin:0;font-size:13px;line-height:1.5;">Появятся автоматически после добавления данных по животным и полям.</p>
+          </div>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+
+</div>

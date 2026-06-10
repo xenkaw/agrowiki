@@ -1,0 +1,44 @@
+<div class="stack">
+  <div class="page-head">
+    <div><div class="page-kicker">Администрирование</div><h1 class="page-title">Журнал модерации</h1><p class="page-subtitle">Все действия по модерации: жалобы, статусы, блокировки.</p></div>
+  </div>
+  <div class="card table-card">
+    <div class="table-toolbar">
+      <h3>События (<%= totalPages > 1 ? 'стр. ' + currentPage + ' / ' + totalPages : logs.length %> записей)</h3>
+      <div class="toolbar-actions">
+        <form class="search-inline" action="/admin/moderation-log" method="get">
+          <span>Поиск</span>
+          <input type="search" name="q" value="<%= search %>" placeholder="Действие, объект, пользователь, IP">
+          <button class="button button-sm button-secondary" type="submit">Найти</button>
+          <% if (search) { %><a class="button button-sm button-ghost" href="/admin/moderation-log">Сброс</a><% } %>
+        </form>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Действие</th><th>Объект</th><th>Пользователь</th><th>IP</th><th>Время</th></tr></thead>
+        <tbody>
+          <% logs.forEach((log) => { %>
+            <tr>
+              <td><strong><%= log.action %></strong></td>
+              <td><%= log.entity_type %> <%= log.entity_id ? '#' + log.entity_id : '' %><br><small class="muted"><%= excerpt(log.payload, 100) %></small></td>
+              <td><%= log.user_name || 'Система' %><br><small class="muted"><%= log.user_email || '' %></small></td>
+              <td><%= log.ip || '—' %></td>
+              <td><%= dateRu(log.created_at) %></td>
+            </tr>
+          <% }) %>
+          <% if (!logs.length) { %>
+            <tr><td colspan="5" class="muted">По запросу ничего не найдено.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+    <% if (totalPages > 1) { %>
+      <div class="table-pagination">
+        <% if (currentPage > 1) { %><a class="button button-sm button-ghost" href="/admin/moderation-log?page=<%= currentPage - 1 %><%= search ? '&q=' + encodeURIComponent(search) : '' %>">← Назад</a><% } %>
+        <span class="muted">Страница <%= currentPage %> из <%= totalPages %></span>
+        <% if (currentPage < totalPages) { %><a class="button button-sm button-ghost" href="/admin/moderation-log?page=<%= currentPage + 1 %><%= search ? '&q=' + encodeURIComponent(search) : '' %>">Вперёд →</a><% } %>
+      </div>
+    <% } %>
+  </div>
+</div>

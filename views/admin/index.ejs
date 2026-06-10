@@ -1,0 +1,85 @@
+<div class="stack admin-dashboard">
+  <div class="page-head admin-page-head">
+    <div>
+      <div class="page-kicker">Администрирование</div>
+      <h1 class="page-title">Обзор и задачи</h1>
+      <p class="page-subtitle">На главной панели оставлены только действия, которые требуют решения администратора. Справочные и служебные разделы вынесены в левое меню.</p>
+    </div>
+  </div>
+
+  <div class="admin-task-grid">
+    <a class="card admin-task-card <%= (stats.reports.total || 0) ? 'is-attention' : '' %>" href="/admin/reports">
+      <span class="admin-task-label">Жалобы</span>
+      <strong><%= stats.reports.total || 0 %></strong>
+      <small>Нужно рассмотреть</small>
+    </a>
+    <a class="card admin-task-card <%= (stats.suggestions.total || 0) ? 'is-attention' : '' %>" href="/moderation">
+      <span class="admin-task-label">Правки Wiki</span>
+      <strong><%= stats.suggestions.total || 0 %></strong>
+      <small>На голосовании или проверке</small>
+    </a>
+    <a class="card admin-task-card <%= (stats.productsPending.total || 0) ? 'is-attention' : '' %>" href="/moderation">
+      <span class="admin-task-label">Товары</span>
+      <strong><%= stats.productsPending.total || 0 %></strong>
+      <small>Ожидают публикации</small>
+    </a>
+    <a class="card admin-task-card <%= (stats.suppliers.total || 0) ? 'is-attention' : '' %>" href="/admin/suppliers">
+      <span class="admin-task-label">Поставщики</span>
+      <strong><%= stats.suppliers.total || 0 %></strong>
+      <small>Новые заявки</small>
+    </a>
+    <a class="card admin-task-card <%= (stats.orders.total || 0) ? 'is-attention' : '' %>" href="/admin/orders">
+      <span class="admin-task-label">Заказы</span>
+      <strong><%= stats.orders.total || 0 %></strong>
+      <small>Новые заказы магазина</small>
+    </a>
+  </div>
+
+  <div class="grid grid-3 admin-section-grid">
+    <a class="card admin-section-card" href="/admin/articles">
+      <strong>База знаний</strong>
+      <span>Материалы, разделы, источники и комментарии.</span>
+    </a>
+    <a class="card admin-section-card" href="/admin/products">
+      <strong>Магазин</strong>
+      <span>Товары, категории, поставщики и обработка заказов.</span>
+    </a>
+    <a class="card admin-section-card" href="/admin/users">
+      <strong>Доступ</strong>
+      <span>Пользователи, роли, блокировки и права.</span>
+    </a>
+    <a class="card admin-section-card" href="/admin/dictionaries">
+      <strong>Справочники</strong>
+      <span>Корма, удобрения, СЗР и источники для рекомендаций.</span>
+    </a>
+    <a class="card admin-section-card" href="/admin/livestock">
+      <strong>Учет хозяйств</strong>
+      <span>Животные, поля и контроль введенных данных.</span>
+    </a>
+    <a class="card admin-section-card" href="/admin/settings">
+      <strong>Служебное</strong>
+      <span>Настройки, уведомления и журнал действий.</span>
+    </a>
+  </div>
+
+  <div class="card table-card admin-recent-card">
+    <div class="table-toolbar">
+      <div>
+        <h3>Последние действия</h3>
+        <small class="muted">Журнал оставлен как служебный контроль, но не занимает основную панель.</small>
+      </div>
+      <div class="toolbar-actions"><a class="button button-secondary button-sm" href="/admin/audit">Открыть журнал</a></div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table admin-compact-table">
+        <thead><tr><th>Событие</th><th>Раздел</th><th>Пользователь</th><th>Время</th></tr></thead>
+        <tbody>
+          <% logs.forEach((log) => { %>
+            <tr><td><%= log.action %></td><td><%= log.entity_type %></td><td><%= log.user_name || 'Система' %></td><td><%= dateRu(log.created_at) %></td></tr>
+          <% }) %>
+          <% if (!logs.length) { %><tr><td colspan="4" class="muted">Записей пока нет.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

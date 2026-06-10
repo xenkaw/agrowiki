@@ -1,0 +1,232 @@
+<!-- ═══ STORE HERO ═══ -->
+<section class="store-hero">
+  <div class="container store-hero-inner">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--wm-amber-light);margin-bottom:10px;">Каталог товаров</div>
+        <h1 class="store-hero-title">Магазин AgroWiki</h1>
+        <p class="store-hero-sub">Корма, семена, удобрения, СЗР и другие товары для хозяйства с доставкой по Беларуси.</p>
+      </div>
+      <% if (currentUser) { %>
+        <a class="button button-primary" href="/cart" style="background:var(--wm-green);white-space:nowrap;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Корзина<% if (cartCount) { %><span class="nav-badge"><%= cartCount %></span><% } %>
+        </a>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="padding-top:32px;padding-bottom:56px;">
+  <!-- Search bar -->
+  <form class="search-large" method="get" action="/store" style="margin-bottom:28px;" id="store-search-form">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="search" name="q" value="<%= search %>" placeholder="Например: комбикорм, семена пшеницы, азотные удобрения">
+    <% if (category) { %><input type="hidden" name="category" value="<%= category %>"><% } %>
+    <% if (sort !== 'newest') { %><input type="hidden" name="sort" value="<%= sort %>"><% } %>
+    <% if (inStock) { %><input type="hidden" name="in_stock" value="1"><% } %>
+    <button class="button button-primary button-sm" type="submit" style="background:var(--wm-green);">Найти</button>
+  </form>
+
+  <div class="store-catalog-layout">
+    <!-- ══ FILTERS SIDEBAR ══ -->
+    <aside class="store-sidebar">
+      <details class="store-sidebar-details" open>
+        <summary class="store-sidebar-toggle">
+          <span style="display:flex;align-items:center;gap:8px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Фильтры<span class="filter-active-count" style="display:none;">0</span>
+          </span>
+        </summary>
+      <form method="get" action="/store" id="filters-form" class="store-sidebar-form">
+        <% if (search) { %><input type="hidden" name="q" value="<%= search %>"><% } %>
+        <% if (sort !== 'newest') { %><input type="hidden" name="sort" value="<%= sort %>"><% } %>
+
+        <div class="store-sidebar-title" style="display:flex;align-items:center;gap:8px;padding-top:4px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Фильтры
+        </div>
+
+        <!-- Categories -->
+        <div class="store-sidebar-section">
+          <h4>Категория</h4>
+          <div class="store-cat-links">
+            <a class="store-cat-link <%= !category ? 'active' : '' %>" href="/store<%= search ? '?q=' + encodeURIComponent(search) : '' %>">
+              Все категории
+            </a>
+            <% categories.forEach((cat) => { %>
+              <a class="store-cat-link <%= category === cat.slug ? 'active' : '' %>" href="/store?category=<%= cat.slug %><%= search ? '&q=' + encodeURIComponent(search) : '' %>">
+                <span><%= cat.name %></span>
+                <span><%= cat.product_count %></span>
+              </a>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Price range -->
+        <div class="store-sidebar-section">
+          <h4>Цена, BYN</h4>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+            <input type="number" name="min_price" class="input input-sm" value="<%= minPrice || '' %>" placeholder="От" style="max-width:none;">
+            <span style="color:var(--wm-muted);">—</span>
+            <input type="number" name="max_price" class="input input-sm" value="<%= maxPrice || '' %>" placeholder="До" style="max-width:none;">
+          </div>
+          <div style="font-size:11px;color:var(--wm-muted);">
+            На складе: <strong><%= Number(priceRange.min_price || 0).toFixed(0) %>–<%= Number(priceRange.max_price || 0).toFixed(0) %> BYN</strong>
+          </div>
+        </div>
+
+        <!-- In stock toggle -->
+        <div class="store-sidebar-section">
+          <h4>Наличие</h4>
+          <label class="filter-toggle" style="font-size:14px;color:var(--wm-brown-light);">
+            <input type="checkbox" name="in_stock" value="1" <%= inStock ? 'checked' : '' %>>
+            Только в наличии
+          </label>
+        </div>
+
+        <!-- Rating filter -->
+        <div class="store-sidebar-section">
+          <h4>Минимальный рейтинг</h4>
+          <div style="display:grid;gap:6px;">
+            <% [0, 3, 4, 5].forEach(function(r) { %>
+              <label class="filter-toggle" style="font-size:13px;color:var(--wm-brown-light);">
+                <input type="radio" name="min_rating" value="<%= r %>" <%= minRating === r ? 'checked' : '' %>>
+                <% if (r === 0) { %>
+                  Любой
+                <% } else { %>
+                  <span style="color:var(--wm-amber);">
+                    <% for (var i = 1; i <= 5; i++) { %><%= i <= r ? '★' : '☆' %><% } %>
+                  </span>
+                  и выше
+                <% } %>
+              </label>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Supplier filter -->
+        <% if (suppliers && suppliers.length) { %>
+          <div class="store-sidebar-section">
+            <h4>Поставщик</h4>
+            <select name="supplier" class="select" style="font-size:13px;">
+              <option value="">Любой</option>
+              <% suppliers.forEach(function(s) { %>
+                <option value="<%= s.user_id %>" <%= supplierFilter == s.user_id ? 'selected' : '' %>><%= s.organization_name %></option>
+              <% }) %>
+            </select>
+          </div>
+        <% } %>
+
+        <!-- Sort -->
+        <div class="store-sidebar-section">
+          <h4>Сортировка</h4>
+          <select name="sort" class="select" style="font-size:13px;">
+            <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>Сначала новые</option>
+            <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>>Цена ↑</option>
+            <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>>Цена ↓</option>
+            <option value="rating" <%= sort === 'rating' ? 'selected' : '' %>>По рейтингу</option>
+            <option value="popular" <%= sort === 'popular' ? 'selected' : '' %>>Популярные</option>
+          </select>
+        </div>
+
+        <!-- Apply / Reset -->
+        <div style="padding-top:16px;display:grid;gap:8px;">
+          <% if (category) { %><input type="hidden" name="category" value="<%= category %>"><% } %>
+          <button class="button button-primary button-sm" type="submit" style="background:var(--wm-green);width:100%;justify-content:center;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            Применить
+          </button>
+          <a class="button button-ghost button-sm" href="/store" style="width:100%;justify-content:center;">Сбросить фильтры</a>
+        </div>
+      </form>
+      </details>
+    </aside>
+
+    <!-- ══ PRODUCTS GRID ══ -->
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <span style="font-size:14px;color:var(--wm-muted);">Найдено товаров: <strong><%= products.length %></strong></span>
+        <% if (category || search || inStock || minPrice || maxPrice || minRating || supplierFilter) { %>
+          <a href="/store" style="font-size:13px;color:var(--wm-green);">× Сбросить фильтры</a>
+        <% } %>
+      </div>
+
+      <% if (products.length) { %>
+        <div class="wm-product-grid">
+          <% products.forEach((product) => {
+            var qty = Number(product.stock_qty || 0);
+            var stockClass = qty <= 0 ? 'sd-out' : (qty < 10 ? 'sd-low' : 'sd-ok');
+            var stockLabel = qty <= 0 ? 'Нет в наличии' : (qty < 10 ? 'Мало: ' + qty + ' шт.' : 'В наличии');
+            var rating = Number(product.avg_rating || 0);
+            var ratingStars = '';
+            for (var s = 1; s <= 5; s++) { ratingStars += (s <= Math.round(rating) ? '★' : '☆'); }
+          %>
+            <article class="wm-product-card">
+              <a class="wm-product-img" href="/store/products/<%= product.slug %>" style="display:block;position:relative;" tabindex="-1" aria-hidden="true">
+                <% if (product.image_url) { %>
+                  <img src="<%= product.image_url %>" alt="<%= product.title %>" loading="lazy">
+                <% } else { %>
+                  <div style="width:100%;height:100%;background:linear-gradient(135deg,#e0ebe0,#c9dbc2);display:grid;place-items:center;font-size:48px;" aria-hidden="true">🌿</div>
+                <% } %>
+                <% if (qty <= 0) { %>
+                  <span style="position:absolute;top:10px;right:10px;background:rgba(40,40,40,.75);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:8px;text-transform:uppercase;letter-spacing:.04em;backdrop-filter:blur(6px);">Нет в наличии</span>
+                <% } else if (qty < 10) { %>
+                  <span style="position:absolute;top:10px;right:10px;background:rgba(217,154,43,.9);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:8px;text-transform:uppercase;letter-spacing:.04em;backdrop-filter:blur(6px);">Мало · <%= qty %> шт.</span>
+                <% } %>
+              </a>
+              <div class="wm-product-body">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;">
+                  <span class="wm-product-cat">
+                    <span class="stock-dot <%= stockClass %>" title="<%= stockLabel %>"></span>
+                    <%= product.category_name %>
+                  </span>
+                  <% if (Number(product.review_count) > 0) { %>
+                    <span class="wm-stars" title="<%= rating.toFixed(1) %> из 5 (<%= product.review_count %> отзывов)" aria-label="Рейтинг: <%= rating.toFixed(1) %>"><%= ratingStars %><span class="wm-stars-count">(<%= product.review_count %>)</span></span>
+                  <% } %>
+                </div>
+                <a href="/store/products/<%= product.slug %>" class="wm-product-title"><%= product.title %></a>
+                <% if (product.description) { %>
+                  <p style="font-size:12px;color:var(--wm-muted);line-height:1.5;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><%= product.description %></p>
+                <% } %>
+                <% if (product.supplier_name) { %>
+                  <span class="wm-supplier-chip" title="Поставщик: <%= product.supplier_name %>">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    <%= product.supplier_name %>
+                  </span>
+                <% } %>
+                <div class="wm-product-footer">
+                  <div class="wm-price-block">
+                    <span class="wm-product-price" aria-label="Цена: <%= money(product.price) %>"><%= money(product.price) %></span>
+                    <% if (product.unit) { %><span class="wm-price-unit">/ <%= product.unit %></span><% } %>
+                  </div>
+                  <% if (qty <= 0) { %>
+                    <span style="font-size:11px;color:var(--muted);font-weight:600;">Ожидается</span>
+                  <% } else if (currentUser) { %>
+                    <form method="post" action="/store/cart/<%= product.id %>">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="quantity" value="1">
+                      <button class="button button-primary button-sm" type="submit" style="background:var(--wm-green);gap:5px;" aria-label="Добавить <%= product.title %> в корзину">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                        В корзину
+                      </button>
+                    </form>
+                  <% } else { %>
+                    <a class="button button-secondary button-sm" href="/login?next=/store" aria-label="Войдите, чтобы купить">Войти</a>
+                  <% } %>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="lp-feat-card" style="text-align:center;padding:48px;">
+          <div style="font-size:48px;margin-bottom:12px;">🛒</div>
+          <h3 style="font-family:'Playfair Display',serif;color:var(--wm-brown);">Товары не найдены</h3>
+          <p style="color:var(--wm-muted);">Попробуйте изменить запрос, убрать фильтры или выбрать другую категорию.</p>
+          <a class="button button-secondary" href="/store" style="margin-top:8px;">Сбросить все фильтры</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,150 @@
+<% const isAdminArea = currentUser && (String(page || '').startsWith('admin') || page === 'moderation'); %>
+<header class="global-header <%= isAdminArea ? 'admin-mode-header' : '' %>">
+  <div class="header-inner">
+    <a href="<%= isAdminArea ? '/admin' : '/' %>" class="brand" aria-label="AgroWiki — на главную">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span class="brand-name">AgroWiki</span>
+    </a>
+
+    <% if (isAdminArea) { %>
+      <nav class="desktop-nav" aria-label="Навигация панели управления">
+        <a class="<%= navClass(page, 'admin') %>" href="/admin">Панель</a>
+        <a class="<%= navClass(page, 'moderation') %>" href="/moderation">Модерация</a>
+        <a href="/wiki">Открыть сайт</a>
+      </nav>
+    <% } else { %>
+      <nav class="desktop-nav" aria-label="Основная навигация">
+        <a class="<%= navClass(page, ['wiki','article']) %>" href="/wiki">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Вики
+        </a>
+        <a class="<%= navClass(page, ['dashboard','animals','animal','fields','field','recommendations']) %>" href="/dashboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Дэшборды
+        </a>
+        <a class="<%= navClass(page, 'store') %>" href="/store">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Магазин
+        </a>
+        <% if (currentUser) { %>
+          <a class="<%= navClass(page, 'profile') %>" href="/profile">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Профиль
+          </a>
+        <% } %>
+        <% if (currentUser && currentUser.roles.includes('supplier')) { %>
+          <a class="<%= navClass(page, 'supplier-products') %>" href="/supplier/products">Кабинет</a>
+        <% } %>
+        <% if (currentUser && currentUser.roles.includes('admin')) { %>
+          <a class="<%= navClass(page, ['admin','moderation']) %>" href="/admin">Управление</a>
+        <% } else if (currentUser && (currentUser.roles.includes('moderator') || currentUser.roles.includes('editor'))) { %>
+          <a class="<%= navClass(page, 'moderation') %>" href="/moderation">Модерация</a>
+        <% } %>
+      </nav>
+
+      <% if (currentUser) { %>
+        <a class="nav-cart-btn<% if (page === 'cart') { %> active<% } %>" href="/cart"
+           aria-label="Корзина<% if (cartCount) { %>: <%= cartCount %> товаров<% } %>">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <% if (cartCount) { %><span class="cart-icon-badge" aria-hidden="true"><%= cartCount %></span><% } %>
+        </a>
+      <% } %>
+    <% } %>
+
+    <div class="header-actions">
+      <% if (currentUser) { %>
+        <a class="header-notif-btn hide-sm" href="/notifications"
+           aria-label="Уведомления<% if (currentUser.unreadNotifications) { %>: <%= currentUser.unreadNotifications %> новых<% } %>"
+           title="Уведомления">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M10 2a6 6 0 0 0-6 6v1.586l-1.707 1.707A1 1 0 0 0 3 13h14a1 1 0 0 0 .707-1.707L16 9.586V8a6 6 0 0 0-6-6zm0 16a2 2 0 0 1-2-2h4a2 2 0 0 1-2 2z"/></svg>
+          <% if (currentUser.unreadNotifications) { %><span class="notif-badge"><%= currentUser.unreadNotifications %></span><% } %>
+        </a>
+        <a class="button button-secondary button-pill hide-sm" href="/profile"><%= currentUser.name %></a>
+        <form method="post" action="/logout" class="inline-form hide-sm">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="button button-ghost" type="submit">Выйти</button>
+        </form>
+      <% } else { %>
+        <a class="button button-secondary button-pill hide-sm" href="/login">Войти</a>
+        <a class="button button-primary hide-sm" href="/register">Начать</a>
+      <% } %>
+      <% if (isDev) { %>
+      <details class="dev-switcher hide-sm" id="dev-switcher-desktop">
+        <summary class="dev-switcher-trigger" aria-label="Demo-аккаунты для тестирования">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg>
+          Тест
+        </summary>
+        <div class="dev-switcher-menu" role="menu">
+          <div class="dev-switcher-title">Demo-аккаунты</div>
+          <% for (const acc of devAccounts) { %>
+          <form method="post" action="/dev/login-as" class="dev-switcher-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="email" value="<%= acc.email %>">
+            <button type="submit" class="dev-switcher-btn<% if (currentUser && currentUser.email === acc.email) { %> dev-switcher-btn--active<% } %>" role="menuitem">
+              <span class="dev-switcher-label"><%= acc.label %></span>
+              <span class="dev-switcher-email"><%= acc.email %></span>
+            </button>
+          </form>
+          <% } %>
+        </div>
+      </details>
+      <% } %>
+      <button class="mobile-menu-button" type="button" data-mobile-menu
+              aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu-panel">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" data-mobile-panel id="mobile-menu-panel" role="dialog" aria-label="Меню навигации">
+    <% if (isAdminArea) { %>
+      <a href="/admin">Панель управления</a>
+      <a href="/moderation">Модерация</a>
+      <a href="/wiki">Открыть сайт</a>
+      <a href="/profile">Администратор</a>
+      <% if (isDev) { %><%- include('dev-switcher-mobile', { devAccounts, csrfToken, currentUser }) %><% } %>
+      <form method="post" action="/logout" class="mobile-menu-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Выйти</button></form>
+    <% } else { %>
+      <a href="/wiki" class="mobile-menu-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Вики
+      </a>
+      <a href="/dashboard" class="mobile-menu-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        Дэшборды
+      </a>
+      <a href="/store" class="mobile-menu-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Магазин
+      </a>
+      <% if (currentUser) { %>
+        <a href="/cart" class="mobile-menu-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Корзина<% if (cartCount) { %> <span class="mobile-cart-count"><%= cartCount %></span><% } %>
+        </a>
+        <a href="/profile" class="mobile-menu-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Профиль
+        </a>
+        <a href="/notifications" class="mobile-menu-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Уведомления<% if (currentUser.unreadNotifications) { %> · <%= currentUser.unreadNotifications %><% } %>
+        </a>
+      <% } %>
+      <% if (currentUser && currentUser.roles.includes('supplier')) { %><a href="/supplier/products" class="mobile-menu-link">Кабинет поставщика</a><% } %>
+      <% if (currentUser && currentUser.roles.includes('admin')) { %><a href="/admin" class="mobile-menu-link">Управление</a><% } else if (currentUser && (currentUser.roles.includes('moderator') || currentUser.roles.includes('editor'))) { %><a href="/moderation" class="mobile-menu-link">Модерация</a><% } %>
+      <a href="/suppliers/apply" class="mobile-menu-link">Поставщикам</a>
+      <% if (isDev) { %><%- include('dev-switcher-mobile', { devAccounts, csrfToken, currentUser }) %><% } %>
+      <% if (!currentUser) { %>
+        <a href="/login" class="mobile-menu-link">Войти</a>
+        <a href="/register" class="mobile-menu-link">Зарегистрироваться</a>
+      <% } else { %>
+        <form method="post" action="/logout" class="mobile-menu-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Выйти из системы</button></form>
+      <% } %>
+    <% } %>
+  </div>
+</header>

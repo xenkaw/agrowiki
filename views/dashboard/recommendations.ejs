@@ -1,0 +1,165 @@
+<div class="stack" style="gap:20px;">
+
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Дэшборд</div>
+      <h1 class="page-title">Рекомендации хозяйства</h1>
+      <p class="page-subtitle">Система анализирует данные учёта и предлагает конкретные действия с обоснованием и источниками.</p>
+    </div>
+    <a class="button button-secondary" href="/dashboard">← Обзор</a>
+  </div>
+
+  <%/* Stat tiles */%>
+  <% var templateRecs = recommendations.filter(function(r) { return r.status === 'template'; }); %>
+  <% var activeRecs = recommendations.filter(function(r) { return r.status !== 'template'; }); %>
+  <div class="grid-tiles-3">
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-warn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="stat-tile-val"><%= stats.open_count || 0 %></div>
+      <div class="stat-tile-label">Открытые</div>
+      <div class="stat-tile-sub ts-danger" style="<%= stats.open_count ? '' : 'color:var(--primary);' %>"><%= stats.open_count ? 'Ожидают действия' : 'Всё обработано' %></div>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="stat-tile-val"><%= stats.accepted_count || 0 %></div>
+      <div class="stat-tile-label">Принятые</div>
+      <div class="stat-tile-sub">Выполнено</div>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-info">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.86L12 17.77l-6.18 3.26 1.18-6.86-5-4.87 6.91-1.01z"/></svg>
+      </div>
+      <div class="stat-tile-val"><%= templateRecs.length %></div>
+      <div class="stat-tile-label">Шаблоны</div>
+      <div class="stat-tile-sub">Для повторного использования</div>
+    </div>
+  </div>
+
+  <%/* Search section — always visible */%>
+  <div class="section-card">
+    <div class="section-card-head">
+      <h3>Подбор материалов по описанию</h3>
+    </div>
+    <div class="section-card-body">
+      <form class="search-large" method="get" action="/recommendations">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:var(--muted);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" name="problem" value="<%= problem %>" placeholder="Например: снижение удоя, диарея у поросят, желтеет пшеница…">
+        <button class="button button-primary button-sm" type="submit">Подобрать</button>
+      </form>
+      <div class="article-alert" style="margin-top:12px;">Информация носит справочный характер. Перед принятием решений сверяйтесь с действующими нормативами и специалистом.</div>
+
+      <% if (problem) { %>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;margin-bottom:10px;">
+          <strong>Найдено по запросу «<%= problem %>»</strong>
+          <span class="muted" style="font-size:13px;"><%= matchedArticles.length %> материалов</span>
+        </div>
+        <% if (matchedArticles.length) { %>
+          <div class="article-card-grid">
+            <% matchedArticles.forEach(function(article) { %>
+              <a class="card article-card article-card-media" href="/wiki/articles/<%= article.slug %>">
+                <div class="article-card-image" data-label="Фото"><% if (article.image_url) { %><img src="<%= article.image_url %>" alt=""><% } %></div>
+                <div class="article-card-content">
+                  <span class="badge badge-outline" style="font-size:11px;"><%= article.category_name %></span>
+                  <h3><%= article.title %></h3>
+                  <p><%= article.summary %></p>
+                </div>
+              </a>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="muted" style="margin:0;">Ничего не найдено. Попробуйте переформулировать или <a href="/wiki?q=<%= encodeURIComponent(problem) %>" style="color:var(--primary);">открыть поиск в Вики</a>.</p>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+
+  <%/* Active recommendations */%>
+  <% if (activeRecs.length) { %>
+    <div>
+      <h2 style="margin:0 0 14px;font-size:20px;letter-spacing:-.03em;">Текущие рекомендации</h2>
+      <div class="stack" style="gap:12px;">
+        <% activeRecs.forEach(function(r) {
+          var accentClass = r.priority === 'high' ? '' : (r.priority === 'medium' ? 'rca-medium' : 'rca-low');
+        %>
+          <div class="rec-card">
+            <div class="rec-card-accent <%= accentClass %>"></div>
+            <div class="rec-card-body">
+              <div class="rec-card-tags">
+                <span class="badge badge-<%= statusClass(r.priority) %>"><%= statusText(r.priority) %></span>
+                <span class="badge badge-outline"><%= statusText(r.target_type) %></span>
+                <% if (r.status !== 'open') { %><span class="badge badge-<%= statusClass(r.status) %>"><%= statusText(r.status) %></span><% } %>
+                <span style="margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;"><%= dateRu(r.created_at) %></span>
+              </div>
+              <h4><%= r.title %></h4>
+              <div class="rec-card-reason">
+                <div class="rec-reason-block">
+                  <h5>На чём основано</h5>
+                  <p><%= r.reason %></p>
+                </div>
+                <div class="rec-reason-block">
+                  <h5>Что сделать</h5>
+                  <p><%= r.action_text %></p>
+                  <% if (r.source_note) { %><small class="muted" style="display:block;margin-top:6px;">Источник: <%= r.source_note %></small><% } %>
+                </div>
+              </div>
+            </div>
+            <% if (r.status === 'open') { %>
+              <div class="rec-card-actions">
+                <form method="post" action="/recommendations/<%= r.id %>/status" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-primary button-sm" name="status" value="accepted" type="submit">✓ Принять</button></form>
+                <form method="post" action="/recommendations/<%= r.id %>/status" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-secondary button-sm" name="status" value="changed" type="submit">Изменить</button></form>
+                <form method="post" action="/recommendations/<%= r.id %>/status" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-ghost button-sm" name="status" value="template" type="submit">Сохранить как шаблон</button></form>
+                <form method="post" action="/recommendations/<%= r.id %>/status" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-ghost button-sm" name="status" value="closed" type="submit">Закрыть</button></form>
+                <% if (r.product_title) { %><a class="button button-ghost button-sm" href="/store?q=<%= encodeURIComponent(r.product_title) %>">Найти товар →</a><% } %>
+              </div>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="section-card">
+      <div class="section-card-body" style="text-align:center;padding:36px 20px;">
+        <div style="font-size:40px;margin-bottom:12px;opacity:.4;">💡</div>
+        <h3 style="margin:0 0 8px;">Рекомендаций пока нет</h3>
+        <p class="muted" style="margin:0 0 16px;max-width:480px;margin-inline:auto;">Они появятся автоматически после внесения данных по животным, полям и операциям.</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <a class="button button-secondary button-sm" href="/animals">Животные</a>
+          <a class="button button-secondary button-sm" href="/fields">Поля</a>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <%/* Template recommendations */%>
+  <% if (templateRecs.length) { %>
+    <div>
+      <h2 style="margin:0 0 6px;font-size:20px;letter-spacing:-.03em;">Шаблоны хозяйства</h2>
+      <p class="muted" style="margin:0 0 14px;font-size:14px;">Сохранённые рекомендации для повторного применения.</p>
+      <div class="stack" style="gap:10px;">
+        <% templateRecs.forEach(function(r) { %>
+          <div class="rec-card">
+            <div class="rec-card-accent rca-low"></div>
+            <div class="rec-card-body">
+              <div class="rec-card-tags">
+                <span class="badge badge-success">Шаблон</span>
+                <span class="badge badge-outline"><%= statusText(r.target_type) %></span>
+                <span style="margin-left:auto;font-size:12px;color:var(--muted);"><%= dateRu(r.created_at) %></span>
+              </div>
+              <h4><%= r.title %></h4>
+              <p style="margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.5;"><%= r.action_text %></p>
+            </div>
+            <div class="rec-card-actions">
+              <form method="post" action="/recommendations/<%= r.id %>/status" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-primary button-sm" name="status" value="open" type="submit">Активировать</button></form>
+              <form method="post" action="/recommendations/<%= r.id %>/status" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-ghost button-sm" name="status" value="closed" type="submit">Удалить шаблон</button></form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+
+</div>

@@ -1,0 +1,48 @@
+<section class="supplier-hero section-tight">
+  <div class="container grid main-side">
+    <main class="stack">
+      <div class="card feature-card supplier-intro">
+        <span class="badge badge-success">Поставщикам</span>
+        <h1 class="page-title">Размещайте товары для фермерских хозяйств</h1>
+        <p class="page-subtitle">Отправьте заявку с реквизитами организации. После проверки администратор одобрит ее и выдаст регистрационный код в панели управления.</p>
+        <div class="grid grid-3 supplier-steps">
+          <div><strong>1</strong><span>Заявка</span></div>
+          <div><strong>2</strong><span>Проверка</span></div>
+          <div><strong>3</strong><span>Товары</span></div>
+        </div>
+      </div>
+      <div class="card feature-card" style="min-height:auto;"><h3>Что можно размещать</h3><p class="muted">Корма, подстилку, семена, удобрения, СЗР и другие товары для животноводства и растениеводства. Карточки товаров проверяются администратором.</p></div>
+    </main>
+    <aside class="card feature-card" style="min-height:auto;">
+      <h3>Заявка поставщика</h3>
+      <form class="form-grid" method="post" action="/suppliers/apply">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <section class="form-section">
+          <h3>Организация</h3>
+          <label>Тип поставщика<select class="select" name="organization_type"><option value="ooo">ООО</option><option value="ip">ИП</option><option value="farm">Фермерское хозяйство</option><option value="other">Другое</option></select></label>
+          <label>Название организации<input class="input" name="company_name" required></label>
+          <label>УНП<input class="input" name="unp" required></label>
+          <label>Юридический адрес<input class="input" name="legal_address" required></label>
+          <label>Почтовый адрес<input class="input" name="postal_address"></label>
+        </section>
+        <section class="form-section">
+          <h3>Банк</h3>
+          <label>Расчетный счет / IBAN<input class="input" name="bank_account"></label>
+          <label>Банк<input class="input" name="bank_name"></label>
+          <label>БИК банка<input class="input" name="bank_bic"></label>
+        </section>
+        <section class="form-section">
+          <h3>Контакт</h3>
+          <label>Контактное лицо<input class="input" name="contact_name" required></label>
+          <label>Должность<input class="input" name="contact_position"></label>
+          <label>Телефон<input class="input" name="phone" required></label>
+          <label>Email<input class="input" type="email" name="email" required></label>
+          <label>Категории товаров<input class="input" name="product_categories" placeholder="Корма, семена, удобрения"></label>
+          <label>Комментарий<textarea class="textarea" name="comment" placeholder="Кратко опишите ассортимент и условия"></textarea></label>
+        </section>
+        <button class="button button-primary" type="submit">Отправить заявку</button>
+      </form>
+      <p class="muted" style="font-size:13px;margin-top:12px;">Уже есть код? <a class="text-primary" href="/suppliers/register">Зарегистрироваться как поставщик</a></p>
+    </aside>
+  </div>
+</section>

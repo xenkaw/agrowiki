@@ -1,0 +1,145 @@
+<style>
+.payment-card { max-width:480px; margin:0 auto; }
+.card-input-group { position:relative; }
+.card-input-group svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.45; pointer-events:none; }
+.card-input-group input { padding-left:40px !important; }
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.fake-card-visual { background:linear-gradient(135deg,var(--wm-green) 0%,var(--forest) 100%); border-radius:18px; padding:24px; color:#fff; margin-bottom:24px; font-family:'Playfair Display',serif; }
+.fake-card-visual .card-num { font-size:20px; letter-spacing:.18em; margin:18px 0 8px; font-family:monospace; }
+.fake-card-visual .card-meta { display:flex; justify-content:space-between; font-size:12px; opacity:.8; }
+.payment-spinner { display:none; width:22px; height:22px; border:3px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; margin:0 auto; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.payment-step-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(74,124,89,.12); color:var(--wm-green); font-size:12px; font-weight:700; border-radius:20px; padding:4px 12px; margin-bottom:20px; }
+</style>
+
+<div class="container" style="padding-top:40px;padding-bottom:80px;">
+  <div class="payment-card">
+
+    <div class="page-kicker" style="margin-bottom:6px;">Магазин · AgroWiki</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:28px;color:var(--wm-brown);margin:0 0 6px;">Оплата заказа</h1>
+    <div class="payment-step-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Шаг 2 из 2 · Безопасный платёж
+    </div>
+
+    <%/* Order summary */%>
+    <div class="card" style="padding:16px 20px;margin-bottom:24px;border-color:var(--wm-beige-deep);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:13px;color:var(--wm-muted);">Заказ №<%= order.id %></div>
+          <div style="font-size:22px;font-weight:800;color:var(--wm-brown);font-family:'Playfair Display',serif;"><%= money(order.total) %></div>
+        </div>
+        <div style="text-align:right;font-size:13px;color:var(--wm-muted);">
+          <div><%= order.customer_name %></div>
+          <div><%= order.delivery_method %></div>
+        </div>
+      </div>
+    </div>
+
+    <%/* Visual card */%>
+    <div class="fake-card-visual" id="card-visual">
+      <div style="font-size:11px;letter-spacing:.12em;opacity:.7;">VISA / MASTERCARD</div>
+      <div class="card-num" id="visual-num">•••• •••• •••• ••••</div>
+      <div class="card-meta">
+        <div><div style="font-size:10px;opacity:.6;margin-bottom:2px;">ДЕРЖАТЕЛЬ</div><span id="visual-name">ИМЯ ФАМИЛИЯ</span></div>
+        <div style="text-align:right;"><div style="font-size:10px;opacity:.6;margin-bottom:2px;">ДЕЙСТВИТЕЛЬНА ДО</div><span id="visual-expiry">MM/YY</span></div>
+      </div>
+    </div>
+
+    <% if (flash && flash.type === 'danger') { %>
+      <div style="background:rgba(201,71,58,.08);border:1px solid rgba(201,71,58,.3);border-radius:10px;padding:12px 16px;color:var(--danger);font-size:13px;margin-bottom:16px;">
+        <%= flash.message %>
+      </div>
+    <% } %>
+
+    <form method="post" action="/orders/<%= order.id %>/pay" id="payment-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <div class="form-grid" style="gap:14px;">
+        <label>Номер карты *
+          <div class="card-input-group">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <input class="input" type="text" name="card_number" id="card-number" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="cc-number" required inputmode="numeric">
+          </div>
+        </label>
+
+        <div class="card-grid">
+          <label>Срок действия *
+            <input class="input" type="text" name="card_expiry" id="card-expiry" maxlength="5" placeholder="MM/YY" autocomplete="cc-exp" required inputmode="numeric">
+          </label>
+          <label>CVC / CVV *
+            <div class="card-input-group">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input class="input" type="text" name="card_cvc" id="card-cvc" maxlength="4" placeholder="•••" autocomplete="cc-csc" required inputmode="numeric">
+            </div>
+          </label>
+        </div>
+
+        <label>Имя держателя карты *
+          <input class="input" type="text" name="card_name" id="card-name" placeholder="IVAN IVANOV" autocomplete="cc-name" required style="text-transform:uppercase;" maxlength="60">
+        </label>
+      </div>
+
+      <div style="margin-top:8px;padding:10px 14px;background:var(--wm-beige);border-radius:10px;font-size:12px;color:var(--wm-muted);display:flex;gap:8px;align-items:center;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Это симуляция оплаты для демонстрации. Реальный платёж не производится. Данные карты не сохраняются.</span>
+      </div>
+
+      <button class="button button-primary" type="submit" id="pay-btn" style="width:100%;margin-top:16px;min-height:52px;font-size:16px;background:var(--wm-green);justify-content:center;">
+        <span id="pay-label">Оплатить <%= money(order.total) %></span>
+        <div class="payment-spinner" id="pay-spinner"></div>
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:16px;">
+      <a href="/orders" style="font-size:13px;color:var(--wm-muted);">Пропустить оплату и перейти к заказам</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Card number formatting
+const cardNum = document.getElementById('card-number');
+const visualNum = document.getElementById('visual-num');
+cardNum.addEventListener('input', function() {
+  let val = this.value.replace(/\D/g, '').slice(0, 16);
+  this.value = val.replace(/(.{4})/g, '$1 ').trim();
+  visualNum.textContent = (val + '················').slice(0, 16).replace(/(.{4})/g, '$1 ').trim().replace(/[^• ]/g, d => d) || '•••• •••• •••• ••••';
+  const masked = val.padEnd(16, '•');
+  visualNum.textContent = masked.replace(/(.{4})/g, '$1 ').trim();
+});
+
+// Expiry formatting
+const expiry = document.getElementById('card-expiry');
+const visualExpiry = document.getElementById('visual-expiry');
+expiry.addEventListener('input', function() {
+  let val = this.value.replace(/\D/g, '').slice(0, 4);
+  if (val.length >= 2) val = val.slice(0, 2) + '/' + val.slice(2);
+  this.value = val;
+  visualExpiry.textContent = val || 'MM/YY';
+});
+
+// Name live update
+const cardName = document.getElementById('card-name');
+const visualName = document.getElementById('visual-name');
+cardName.addEventListener('input', function() {
+  visualName.textContent = this.value.toUpperCase() || 'ИМЯ ФАМИЛИЯ';
+});
+
+// CVC – only digits
+const cvc = document.getElementById('card-cvc');
+cvc.addEventListener('input', function() {
+  this.value = this.value.replace(/\D/g, '').slice(0, 4);
+});
+
+// Fake processing animation
+document.getElementById('payment-form').addEventListener('submit', function(e) {
+  const btn = document.getElementById('pay-btn');
+  const label = document.getElementById('pay-label');
+  const spinner = document.getElementById('pay-spinner');
+  label.style.display = 'none';
+  spinner.style.display = 'block';
+  btn.disabled = true;
+});
+</script>

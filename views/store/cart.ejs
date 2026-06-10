@@ -1,0 +1,145 @@
+<div class="container" style="padding-top:32px;padding-bottom:64px;">
+  <!-- Page header -->
+  <div class="page-head" style="margin-bottom:28px;">
+    <div>
+      <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--wm-muted);margin-bottom:6px;">Магазин</div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:32px;color:var(--wm-brown);margin:0;">Корзина</h1>
+    </div>
+    <a class="button button-secondary" href="/store">← Продолжить покупки</a>
+  </div>
+
+  <!-- Step indicator -->
+  <div class="cart-steps" style="margin-bottom:36px;">
+    <div class="cart-step <%= !cartData.items.length ? '' : 'active' %>">
+      <div class="cart-step-num">1</div>
+      <span>Корзина</span>
+    </div>
+    <div class="cart-step-line"></div>
+    <div class="cart-step">
+      <div class="cart-step-num">2</div>
+      <span>Доставка</span>
+    </div>
+    <div class="cart-step-line"></div>
+    <div class="cart-step">
+      <div class="cart-step-num">3</div>
+      <span>Готово</span>
+    </div>
+  </div>
+
+  <% if (!cartData.items.length) { %>
+    <div style="text-align:center;padding:64px 24px;">
+      <div style="font-size:72px;margin-bottom:20px;">🛒</div>
+      <h2 style="font-family:'Playfair Display',serif;color:var(--wm-brown);margin:0 0 12px;">Корзина пуста</h2>
+      <p style="color:var(--wm-muted);margin:0 0 24px;">Добавьте товары из каталога.</p>
+      <a class="button button-primary" href="/store" style="background:var(--wm-green);">Открыть магазин</a>
+    </div>
+
+  <% } else { %>
+    <div class="grid cart-layout">
+      <!-- Items -->
+      <main>
+        <div class="card" style="padding:0;overflow:hidden;border-color:var(--wm-beige-deep);">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--wm-beige-deep);background:rgba(250,248,245,.8);">
+            <h3 style="margin:0;font-family:'Playfair Display',serif;font-size:18px;color:var(--wm-brown);">Товары <span style="font-size:14px;font-weight:400;color:var(--wm-muted);font-family:Inter,sans-serif;">(<%= cartData.items.length %> позиций)</span></h3>
+          </div>
+          <form method="post" action="/cart/update" id="cartForm">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div style="padding:0 20px;">
+              <% cartData.items.forEach((item) => { %>
+                <div class="cart-item-row">
+                  <div class="cart-item-thumb">
+                    <% if (item.product.image_url) { %><img src="<%= item.product.image_url %>" alt=""><% } %>
+                  </div>
+                  <div style="min-width:0;">
+                    <div class="cart-item-name"><a href="/store/products/<%= item.product.slug %>" style="color:var(--wm-brown);"><%= item.product.title %></a></div>
+                    <div class="cart-item-sub"><%= item.product.category_name %> · Остаток: <%= item.product.stock_qty %> <%= item.product.unit %></div>
+                  </div>
+                  <div style="font-size:14px;color:var(--wm-muted);">× <%= money(item.product.price) %></div>
+                  <div>
+                    <input class="input input-sm quantity-input" type="number" min="1" max="<%= item.product.stock_qty %>" name="quantity[<%= item.product.id %>]" value="<%= item.quantity %>" style="width:64px;">
+                  </div>
+                  <div>
+                    <button class="button button-ghost button-sm cart-remove-btn" type="button" title="Удалить" data-id="<%= item.product.id %>" style="color:var(--danger);opacity:.6;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+            <div style="padding:14px 20px;border-top:1px solid var(--wm-beige-deep);background:rgba(250,248,245,.7);display:flex;justify-content:flex-end;">
+              <button class="button button-secondary" type="submit">Обновить корзину</button>
+            </div>
+          </form>
+        </div>
+      </main>
+
+      <!-- Order summary + form -->
+      <aside>
+        <div class="order-summary-card">
+          <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:var(--wm-brown);margin:0 0 16px;">Оформление заказа</h3>
+          <div class="order-summary-line">
+            <span>Товары (<%= cartData.items.length %> поз.)</span>
+            <span style="color:var(--wm-brown-light);font-weight:700;"><%= money(cartData.total) %></span>
+          </div>
+          <div class="order-summary-total">
+            <span>Итого</span>
+            <strong><%= money(cartData.total) %></strong>
+          </div>
+
+          <form method="post" action="/orders" class="form-grid" style="margin-top:20px;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label>Получатель
+              <input class="input" name="customer_name" value="<%= currentUser ? currentUser.name : '' %>" required placeholder="Имя и фамилия">
+            </label>
+            <label>Телефон
+              <input class="input" type="tel" name="phone" value="<%= currentUser && currentUser.phone ? currentUser.phone : '' %>" required placeholder="+375 (XX) XXX-XX-XX">
+            </label>
+            <label>Email
+              <input class="input" type="email" name="customer_email" value="<%= currentUser ? currentUser.email : '' %>" required>
+            </label>
+            <label>Способ получения</label>
+            <div class="delivery-method-options">
+              <label class="delivery-option">
+                <input type="radio" name="delivery_method" value="Самовывоз" checked>
+                <div>
+                  <div style="font-size:14px;font-weight:700;color:var(--wm-brown);">Самовывоз</div>
+                  <div style="font-size:12px;color:var(--wm-muted);">Из точек выдачи по Беларуси</div>
+                </div>
+              </label>
+              <label class="delivery-option">
+                <input type="radio" name="delivery_method" value="Доставка по согласованию">
+                <div>
+                  <div style="font-size:14px;font-weight:700;color:var(--wm-brown);">Доставка</div>
+                  <div style="font-size:12px;color:var(--wm-muted);">По согласованию с поставщиком</div>
+                </div>
+              </label>
+            </div>
+            <label>Адрес / место получения
+              <input class="input" name="address" required placeholder="Город, улица, дом">
+            </label>
+            <label>Комментарий к заказу
+              <textarea class="textarea" name="comment" placeholder="Удобное время, особые пожелания" rows="2" style="min-height:72px;"></textarea>
+            </label>
+            <button class="button button-primary" type="submit" style="background:var(--wm-green);width:100%;justify-content:center;min-height:50px;font-size:16px;">Оформить заказ</button>
+          </form>
+
+          <div style="margin-top:16px;padding:12px;border:1px solid var(--wm-beige-deep);border-radius:12px;font-size:12px;color:var(--wm-muted);line-height:1.5;">
+            <strong style="color:var(--wm-brown);display:block;margin-bottom:4px;"><%= siteRequisites.organization_name.value || 'AgroWiki' %></strong>
+            УНП: <%= siteRequisites.unp.value || '—' %><br>
+            <% if (siteRequisites.phone.value) { %><%= siteRequisites.phone.value %><% } %><% if (siteRequisites.email.value) { %> · <%= siteRequisites.email.value %><% } %>
+          </div>
+        </div>
+      </aside>
+    </div>
+  <% } %>
+</div>
+
+<script>
+document.querySelectorAll('.cart-remove-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.id;
+    const input = document.querySelector(`input[name="quantity[${id}]"]`);
+    if (input) { input.value = 0; document.getElementById('cartForm').submit(); }
+  });
+});
+</script>

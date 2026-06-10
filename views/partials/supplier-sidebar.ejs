@@ -1,0 +1,11 @@
+<aside class="sidebar admin-sidebar">
+  <div class="sidebar-block">
+    <div class="eyebrow">Кабинет поставщика</div>
+    <strong><%= currentUser ? currentUser.name : 'Поставщик' %></strong>
+  </div>
+  <nav class="sidebar-nav admin-nav">
+    <a class="<%= navClass(page, 'supplier-products') %>" href="/supplier/products">Мои товары</a>
+    <a href="/store">Каталог</a>
+    <a href="/profile">Профиль</a>
+  </nav>
+</aside>

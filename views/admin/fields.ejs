@@ -1,0 +1,70 @@
+<div class="stack">
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Администрирование</div>
+      <h1 class="page-title">Учет полей</h1>
+      <p class="page-subtitle">Административный просмотр полей, культур и плановой урожайности.</p>
+    </div>
+  </div>
+
+  <div class="grid main-side">
+    <main class="card table-card">
+      <div class="table-toolbar">
+        <h3>Поля</h3>
+        <div class="toolbar-actions">
+          <div class="search-inline"><span>Поиск</span><input type="search" placeholder="Поле, хозяйство, культура, почва" data-table-search></div>
+          <button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Поле</th><th>Хозяйство</th><th>Культура</th><th>Действие</th></tr></thead>
+          <tbody>
+            <% fields.forEach((field) => { %>
+              <tr>
+                <td><strong><%= field.name %></strong><br><small class="muted"><%= field.code || '—' %> · <%= field.area_ha %> га · <%= field.soil_type || 'почва не указана' %></small></td>
+                <td><%= field.farm_name %><br><small class="muted"><%= field.owner_name %></small></td>
+                <td><%= field.current_crop || '—' %><br><small class="muted">Последний факт: <%= field.last_yield || '—' %></small></td>
+                <td><button class="button button-secondary button-sm" type="button" data-open-modal="fieldAdminModal<%= field.id %>">Изменить</button></td>
+              </tr>
+            <% }) %>
+            <% if (!fields.length) { %><tr data-empty-row><td colspan="4" class="muted">Полей пока нет.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="4" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <aside class="card form-card">
+      <h3 class="gov-section-title">Добавить поле</h3>
+      <form class="form-grid" method="post" action="/admin/fields">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Хозяйство<select class="select" name="farm_id"><% farms.forEach((farm) => { %><option value="<%= farm.id %>"><%= farm.name %> · <%= farm.owner_name %></option><% }) %></select></label>
+        <div class="grid grid-2"><label>Название<input class="input" name="name" required></label><label>Код<input class="input" name="code"></label></div>
+        <div class="grid grid-2"><label>Площадь, га<input class="input" type="number" step="0.01" name="area_ha" required></label><label>Почва<input class="input" name="soil_type"></label></div>
+        <div class="grid grid-2"><label>Культура<input class="input" name="crop"></label><label>Сорт<input class="input" name="variety"></label></div>
+        <label>План урожайности<input class="input" type="number" step="0.01" name="planned_yield"></label>
+        <label>Заметки<textarea class="textarea" name="notes"></textarea></label>
+        <div class="form-actions"><button class="button button-primary" type="submit">Добавить</button></div>
+      </form>
+    </aside>
+  </div>
+</div>
+
+<% fields.forEach((field) => { %>
+  <div class="modal-backdrop" id="fieldAdminModal<%= field.id %>" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head"><h3 style="margin:0;">Редактирование поля</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <form class="form-grid" method="post" action="/admin/fields/<%= field.id %>/update">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <section class="form-section">
+            <h3><%= field.name %></h3>
+            <div class="grid grid-3"><label>Название<input class="input" name="name" value="<%= field.name %>" required></label><label>Код<input class="input" name="code" value="<%= field.code || '' %>"></label><label>Площадь<input class="input" type="number" step="0.01" name="area_ha" value="<%= field.area_ha %>" required></label></div>
+            <label>Почва<input class="input" name="soil_type" value="<%= field.soil_type || '' %>"></label>
+            <label>Заметки<textarea class="textarea" name="notes"><%= field.notes || '' %></textarea></label>
+          </section>
+          <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% }) %>

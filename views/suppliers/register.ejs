@@ -1,0 +1,17 @@
+<section class="section-tight">
+  <div class="container auth-wrap">
+    <div class="card auth-card">
+      <h1>Регистрация поставщика</h1>
+      <p>Введите код, полученный после одобрения заявки.</p>
+      <form method="post" action="/suppliers/register" class="form-grid">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Код доступа<input class="input" name="code" value="<%= code %>" required></label>
+        <label>Название или ФИО<input class="input" name="name" required></label>
+        <label>Email<input class="input" type="email" name="email" value="<%= email %>" required></label>
+        <label>Телефон<input class="input" name="phone"></label>
+        <label>Пароль<input class="input" type="password" name="password" required></label>
+        <button class="button button-primary" type="submit">Создать кабинет</button>
+      </form>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,48 @@
+<div class="stack">
+  <div class="page-head">
+    <div><div class="page-kicker">Администрирование · магазин</div><h1 class="page-title">Категории магазина</h1><p class="page-subtitle">Разделы каталога товаров. Редактирование не смешивается с основной таблицей.</p></div>
+  </div>
+
+  <details class="card input-panel admin-create-panel">
+    <summary>Добавить категорию магазина</summary>
+    <form class="form-grid" method="post" action="/admin/store-categories">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="grid grid-2"><label>Название<input class="input" name="name" required></label><label>Slug<input class="input" name="slug" placeholder="Можно оставить пустым"></label></div>
+      <div class="form-actions"><button class="button button-primary" type="submit">Добавить</button></div>
+    </form>
+  </details>
+
+  <div class="card table-card">
+    <div class="table-toolbar"><div><h3>Категории</h3><small class="muted">Количество товаров считается автоматически.</small></div><div class="toolbar-actions"><div class="search-inline"><span>Поиск</span><input type="search" placeholder="Название или slug" data-table-search></div><button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button></div></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Название</th><th>Slug</th><th>Товары</th><th>Действие</th></tr></thead><tbody>
+      <% categories.forEach((cat) => { %>
+        <tr><td><strong><%= cat.name %></strong></td><td><%= cat.slug %></td><td><%= cat.products_count %></td><td><button class="button button-secondary button-sm" type="button" data-open-modal="storeCategoryModal<%= cat.id %>">Изменить</button></td></tr>
+      <% }) %>
+      <% if (!categories.length) { %><tr data-empty-row><td colspan="4" class="muted">Категорий пока нет.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="4" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+    </tbody></table></div>
+  </div>
+</div>
+
+<% categories.forEach((cat) => { %>
+  <div class="modal-backdrop" id="storeCategoryModal<%= cat.id %>" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="margin:0;">Редактирование категории магазина</h3>
+        <button class="close-modal" type="button" data-close-modal>×</button>
+      </div>
+      <div class="modal-body">
+        <form method="post" action="/admin/store-categories/<%= cat.id %>/update" class="form-grid">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <section class="form-section">
+            <h3><%= cat.name %></h3>
+            <div class="grid grid-2">
+              <label>Название<input class="input" name="name" value="<%= cat.name %>" required></label>
+              <label>Slug<input class="input" name="slug" value="<%= cat.slug %>" required></label>
+            </div>
+          </section>
+          <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% }) %>

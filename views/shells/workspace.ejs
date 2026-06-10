@@ -1,0 +1,16 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<%- include('../partials/flash') %>
+<% if (currentUser && !currentUser.email_verified_at) { %>
+  <div class="verify-banner">Email не подтверждён. Проверьте уведомление о ссылке подтверждения или обратитесь к администратору.</div>
+<% } %>
+<div class="workspace-shell">
+  <%- include('../partials/' + sidebar) %>
+  <section class="workspace-content <%= page === 'wiki' || page === 'article' ? 'wiki-content' : '' %>">
+    <% if (typeof narrow !== 'undefined' && narrow) { %><div class="content-narrow"><% } %>
+      <%- include('../' + viewPath) %>
+    <% if (typeof narrow !== 'undefined' && narrow) { %></div><% } %>
+  </section>
+</div>
+<%- include('../partials/mobile-bottom-nav') %>
+<%- include('../partials/footer-scripts') %>

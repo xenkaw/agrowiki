@@ -1,0 +1,272 @@
+<style>
+.sp-gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); gap:8px; margin-top:10px; }
+.sp-gallery-item { position:relative; aspect-ratio:4/3; border-radius:8px; overflow:hidden; background:var(--wm-beige-deep); }
+.sp-gallery-item img { width:100%; height:100%; object-fit:cover; }
+.sp-quick-actions { display:flex; gap:6px; flex-wrap:nowrap; }
+.pd-status-label { font-size:11px; color:var(--wm-muted); margin-top:4px; display:block; }
+</style>
+
+<div class="stack">
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Кабинет поставщика</div>
+      <h1 class="page-title">Мои товары</h1>
+      <p class="page-subtitle">Карточки товаров, фотографии, цены и остатки. Новые и изменённые товары проходят проверку администратора.</p>
+    </div>
+    <a class="button button-secondary" href="/store">Открыть каталог</a>
+  </div>
+
+  <%/* New product form */%>
+  <details class="card input-panel admin-create-panel clean-panel">
+    <summary>Новый товар</summary>
+    <form class="form-grid" method="post" action="/supplier/products" enctype="multipart/form-data" id="new-product-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="grid grid-3">
+        <label>Категория<select class="select" name="category_id"><% categories.forEach((cat) => { %><option value="<%= cat.id %>"><%= cat.name %></option><% }) %></select></label>
+        <label>Название<input class="input" name="title" required></label>
+        <label>Slug<input class="input" name="slug" placeholder="Оставьте пустым — сгенерируется автоматически"></label>
+      </div>
+      <label>Описание<textarea class="textarea" name="description" required></textarea></label>
+      <div class="grid grid-3">
+        <label>Цена<input class="input" type="number" step="0.01" name="price" required></label>
+        <label>Остаток<input class="input" type="number" name="stock_qty" required></label>
+        <label>Ед. изм.<input class="input" name="unit" value="шт" required></label>
+      </div>
+
+      <%/* Cover image */%>
+      <label class="file-control">Обложка товара (основной способ)
+        <input class="input" type="file" name="product_image" accept="image/png,image/jpeg,image/webp,image/gif" id="new-cover-input">
+        <small>PNG/JPEG/WEBP/GIF, до 8 МБ</small>
+      </label>
+      <div id="new-cover-preview" style="display:none;margin-top:8px;">
+        <img id="new-cover-img" src="" alt="" style="width:120px;height:80px;object-fit:cover;border-radius:8px;">
+      </div>
+
+      <%/* Gallery */%>
+      <label class="file-control">Галерея (несколько фото)
+        <input class="input" type="file" name="product_gallery" accept="image/png,image/jpeg,image/webp,image/gif" multiple id="new-gallery-input">
+        <small>Выберите несколько файлов</small>
+      </label>
+      <div id="new-gallery-preview" class="sp-gallery-grid"></div>
+      <label>Или ссылки на фото галереи (по одной на строке)
+        <textarea class="textarea" name="gallery_urls" rows="2" placeholder="https://example.com/img1.jpg"></textarea>
+      </label>
+
+      <%/* Video */%>
+      <label>Видео (YouTube или Vimeo)
+        <input class="input" type="url" name="video_url" id="new-video-input" placeholder="https://www.youtube.com/watch?v=...">
+      </label>
+      <div id="new-video-preview" style="display:none;padding:10px 14px;background:var(--wm-beige);border-radius:8px;display:flex;align-items:center;gap:10px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--wm-green)" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <div><div style="font-size:13px;font-weight:700;color:var(--wm-brown);">Видео прикреплено</div><div id="new-video-url-display" style="font-size:12px;color:var(--wm-muted);word-break:break-all;"></div></div>
+      </div>
+
+      <div class="form-actions"><button class="button button-primary" type="submit">Отправить на проверку</button></div>
+    </form>
+  </details>
+
+  <%/* Requisites */%>
+  <details class="card input-panel admin-create-panel clean-panel">
+    <summary>Реквизиты поставщика</summary>
+    <form class="form-grid" method="post" action="/supplier/profile">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <section class="form-section">
+        <h3>Организация</h3>
+        <div class="grid grid-3">
+          <label>Тип<select class="select" name="organization_type"><% ['ooo','ip','farm','other'].forEach((type) => { %><option value="<%= type %>" <%= supplierProfile && supplierProfile.organization_type === type ? 'selected' : '' %>><%= statusText(type) %></option><% }) %></select></label>
+          <label>Название<input class="input" name="company_name" value="<%= supplierProfile ? supplierProfile.organization_name : currentUser.name %>" required></label>
+          <label>УНП<input class="input" name="unp" value="<%= supplierProfile ? supplierProfile.unp : '' %>" required></label>
+        </div>
+        <div class="grid grid-2"><label>Юридический адрес<input class="input" name="legal_address" value="<%= supplierProfile ? supplierProfile.legal_address : '' %>" required></label><label>Почтовый адрес<input class="input" name="postal_address" value="<%= supplierProfile ? supplierProfile.postal_address || '' : '' %>"></label></div>
+        <div class="grid grid-3"><label>Счёт / IBAN<input class="input" name="bank_account" value="<%= supplierProfile ? supplierProfile.bank_account || '' : '' %>"></label><label>Банк<input class="input" name="bank_name" value="<%= supplierProfile ? supplierProfile.bank_name || '' : '' %>"></label><label>БИК<input class="input" name="bank_bic" value="<%= supplierProfile ? supplierProfile.bank_bic || '' : '' %>"></label></div>
+        <div class="grid grid-2"><label>Контактное лицо<input class="input" name="contact_name" value="<%= supplierProfile ? supplierProfile.contact_person : currentUser.name %>" required></label><label>Должность<input class="input" name="contact_position" value="<%= supplierProfile ? supplierProfile.contact_position || '' : '' %>"></label></div>
+        <div class="grid grid-2"><label>Телефон<input class="input" name="phone" value="<%= supplierProfile ? supplierProfile.phone : currentUser.phone || '' %>" required></label><label>Email<input class="input" type="email" name="email" value="<%= supplierProfile ? supplierProfile.email : currentUser.email %>" required></label></div>
+      </section>
+      <div class="form-actions"><button class="button button-primary" type="submit">Сохранить реквизиты</button></div>
+    </form>
+  </details>
+
+  <%/* Products table */%>
+  <div class="card table-card">
+    <div class="table-toolbar">
+      <div><h3>Товары поставщика</h3><small class="muted">Редактирование отправляет товар на повторную проверку.</small></div>
+      <div class="toolbar-actions"><div class="search-inline"><span>Поиск</span><input type="search" placeholder="Название, категория, статус" data-table-search></div><button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button></div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table admin-product-table">
+        <thead><tr><th>Товар</th><th>Категория</th><th>Цена</th><th>Остаток</th><th>Статус</th><th>Действия</th></tr></thead>
+        <tbody>
+          <% products.forEach((product) => {
+            let gallery = [];
+            try { gallery = product.gallery_json ? JSON.parse(product.gallery_json) : []; } catch(e) {}
+          %>
+            <tr>
+              <td>
+                <div class="object-title">
+                  <div class="photo-box" data-label="Фото"><% if (product.image_url) { %><img src="<%= product.image_url %>" alt=""><% } %></div>
+                  <div>
+                    <strong><%= product.title %></strong>
+                    <small style="display:block;color:var(--wm-muted);">/store/products/<%= product.slug %></small>
+                    <% if (gallery.length) { %><small style="color:var(--wm-green);">📷 <%= gallery.length %> фото в галерее</small><% } %>
+                    <% if (product.video_url) { %><small style="color:var(--wm-green);display:block;">🎬 Видео</small><% } %>
+                  </div>
+                </div>
+              </td>
+              <td><small><%= product.category_name %></small></td>
+              <td><strong><%= money(product.price) %></strong></td>
+              <td><%= product.stock_qty %> <small class="muted"><%= product.unit %></small></td>
+              <td>
+                <span class="badge badge-<%= statusClass(product.moderation_status) %>"><%= statusText(product.moderation_status) %></span>
+                <span class="pd-status-label"><%= product.is_active ? 'Показывается в каталоге' : 'Не показывается' %></span>
+              </td>
+              <td>
+                <div class="sp-quick-actions">
+                  <button class="button button-secondary button-sm" type="button" data-open-modal="supplierProductModal<%= product.id %>">Изменить</button>
+                  <% if (product.moderation_status === 'published' && product.is_active) { %>
+                    <a class="button button-ghost button-sm" href="/store/products/<%= product.slug %>" target="_blank">В магазине ↗</a>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!products.length) { %><tr data-empty-row><td colspan="6" class="muted" style="text-align:center;padding:32px;">Товары пока не добавлены. Нажмите «Новый товар» выше.</td></tr>
+          <% } else { %><tr data-empty-row style="display:none;"><td colspan="6" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%/* Edit modals */%>
+<% products.forEach((product) => {
+  let gallery = [];
+  try { gallery = product.gallery_json ? JSON.parse(product.gallery_json) : []; } catch(e) {}
+%>
+  <div class="modal-backdrop" id="supplierProductModal<%= product.id %>" aria-hidden="true">
+    <div class="modal" style="max-width:680px;">
+      <div class="modal-head">
+        <h3 style="margin:0;">Редактирование: <%= product.title %></h3>
+        <button class="close-modal" type="button" data-close-modal>×</button>
+      </div>
+      <div class="modal-body">
+        <form method="post" action="/supplier/products/<%= product.id %>/update" class="form-grid" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="grid grid-2">
+            <label>Категория<select class="select" name="category_id"><% categories.forEach((cat) => { %><option value="<%= cat.id %>" <%= cat.id === product.category_id ? 'selected' : '' %>><%= cat.name %></option><% }) %></select></label>
+            <label>Название<input class="input" name="title" value="<%= product.title %>" required></label>
+          </div>
+          <label>Описание<textarea class="textarea" name="description" required><%= product.description %></textarea></label>
+          <div class="grid grid-3">
+            <label>Цена<input class="input" type="number" step="0.01" name="price" value="<%= product.price %>" required></label>
+            <label>Остаток<input class="input" type="number" name="stock_qty" value="<%= product.stock_qty %>" required></label>
+            <label>Ед. изм.<input class="input" name="unit" value="<%= product.unit %>" required></label>
+          </div>
+
+          <%/* Cover */%>
+          <% if (product.image_url) { %>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--wm-beige);border-radius:8px;margin-bottom:4px;">
+              <img src="<%= product.image_url %>" alt="" style="width:72px;height:52px;object-fit:cover;border-radius:6px;flex-shrink:0;">
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:600;">Текущая обложка</div>
+                <label class="checkbox-row" style="font-size:13px;margin-top:4px;">
+                  <input type="checkbox" name="remove_image" value="1"> Убрать обложку
+                </label>
+              </div>
+            </div>
+          <% } %>
+          <label class="file-control">Новая обложка (заменит текущую)
+            <input class="input" type="file" name="product_image" accept="image/png,image/jpeg,image/webp,image/gif">
+            <small>PNG/JPEG/WEBP/GIF, до 8 МБ</small>
+          </label>
+
+          <%/* Gallery */%>
+          <% if (gallery.length) { %>
+            <div>
+              <div style="font-size:13px;color:var(--wm-muted);margin-bottom:6px;">Текущая галерея (<%= gallery.length %> фото). Изменить ссылки в поле ниже.</div>
+              <div class="sp-gallery-grid">
+                <% gallery.forEach(url => { %><div class="sp-gallery-item"><img src="<%= url %>" alt="" loading="lazy"></div><% }) %>
+              </div>
+            </div>
+          <% } %>
+          <label class="file-control">Добавить фото в галерею
+            <input class="input" type="file" name="product_gallery" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+            <small>Новые фото добавятся к существующей галерее</small>
+          </label>
+          <label>Ссылки на фото галереи (по одной на строке)
+            <textarea class="textarea" name="gallery_urls" rows="2" placeholder="https://..."><%= gallery.join('\n') %></textarea>
+          </label>
+
+          <%/* Video */%>
+          <label>Видео (YouTube или Vimeo)
+            <input class="input" type="url" name="video_url" value="<%= product.video_url || '' %>" placeholder="https://www.youtube.com/watch?v=...">
+            <small style="color:var(--wm-muted);">Оставьте пустым, чтобы убрать видео.</small>
+          </label>
+
+          <div class="form-actions">
+            <% if (product.moderation_status === 'published' && product.is_active) { %>
+              <a class="button button-ghost button-sm" href="/store/products/<%= product.slug %>" target="_blank">В магазине ↗</a>
+            <% } %>
+            <button class="button button-primary" type="submit">Сохранить и отправить на проверку</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% }) %>
+
+<script>
+// New product form — cover preview
+(function() {
+  const coverInput = document.getElementById('new-cover-input');
+  const coverPreview = document.getElementById('new-cover-preview');
+  const coverImg = document.getElementById('new-cover-img');
+  if (coverInput) {
+    coverInput.addEventListener('change', function() {
+      const file = this.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = e => { coverImg.src = e.target.result; coverPreview.style.display = ''; };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  // Gallery preview
+  const galleryInput = document.getElementById('new-gallery-input');
+  const galleryPreview = document.getElementById('new-gallery-preview');
+  if (galleryInput && galleryPreview) {
+    galleryInput.addEventListener('change', function() {
+      galleryPreview.innerHTML = '';
+      Array.from(this.files || []).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          const d = document.createElement('div');
+          d.className = 'sp-gallery-item';
+          d.innerHTML = '<img src="' + e.target.result + '" alt="">';
+          galleryPreview.appendChild(d);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  }
+
+  // Video preview
+  const videoInput = document.getElementById('new-video-input');
+  const videoPreview = document.getElementById('new-video-preview');
+  const videoDisplay = document.getElementById('new-video-url-display');
+  const ALLOWED = /^https?:\/\/(www\.)?(youtube\.com\/watch|youtu\.be\/|youtube\.com\/embed|vimeo\.com\/)/;
+  if (videoInput) {
+    videoInput.addEventListener('input', function() {
+      const val = this.value.trim();
+      if (ALLOWED.test(val)) {
+        videoDisplay.textContent = val;
+        videoPreview.style.display = 'flex';
+      } else {
+        videoPreview.style.display = 'none';
+      }
+    });
+  }
+})();
+</script>

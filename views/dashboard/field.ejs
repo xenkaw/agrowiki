@@ -1,0 +1,273 @@
+<div class="stack" style="gap:20px;">
+
+  <%/* ── Header ── */%>
+  <div class="page-head">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <a class="button button-ghost button-sm" href="/fields" style="font-size:18px;padding:0 10px;">←</a>
+      <div>
+        <div class="page-kicker">Карточка поля</div>
+        <h1 class="page-title"><%= field.name %> <span class="badge badge-outline" style="font-size:14px;vertical-align:middle;"><%= field.code || 'Участок' %></span></h1>
+        <p class="page-subtitle"><%= Number(field.area_ha).toFixed(1) %> га · <%= field.crop || 'Культура не указана' %></p>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button class="button button-secondary" type="button" data-open-modal="inputModal">Добавить внесение</button>
+      <button class="button button-secondary" type="button" data-open-modal="harvestModal">Урожайность</button>
+      <button class="button button-primary" type="button" data-open-modal="operationModal">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Добавить операцию
+      </button>
+    </div>
+  </div>
+
+  <%/* ── Stat tiles ── */%>
+  <div class="stat-grid-4">
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-olive">🌾</div>
+      <div class="stat-tile-val" style="font-size:22px;"><%= field.crop || '—' %></div>
+      <div class="stat-tile-label">Культура</div>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon">🌿</div>
+      <div class="stat-tile-val" style="font-size:20px;letter-spacing:-.02em;"><%= field.variety || '—' %></div>
+      <div class="stat-tile-label">Сорт</div>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-warn">🪨</div>
+      <div class="stat-tile-val" style="font-size:20px;letter-spacing:-.02em;"><%= field.soil_type || '—' %></div>
+      <div class="stat-tile-label">Тип почвы</div>
+    </div>
+    <div class="card stat-tile">
+      <div class="stat-tile-icon ti-info">📍</div>
+      <div class="stat-tile-val" style="font-size:20px;letter-spacing:-.02em;"><%= field.phase || '—' %></div>
+      <div class="stat-tile-label">Фаза</div>
+    </div>
+  </div>
+
+  <%/* ── Main layout ── */%>
+  <div class="grid main-side" style="align-items:start;">
+    <main class="stack" style="gap:18px;">
+
+      <%/* Operations calendar */%>
+      <div class="section-card">
+        <div class="section-card-head">
+          <h3>Календарь работ</h3>
+          <div class="search-inline" style="min-width:200px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" placeholder="Посев, обработка…" data-table-search>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Дата</th><th>Тип</th><th>Операция</th><th>Кол-во</th><th>Погода</th><th>Заметки</th></tr></thead>
+            <tbody>
+              <%
+                var opTagMap = {
+                  'treatment':   'ot-treatment',
+                  'fertilizing': 'ot-fertilizing',
+                  'harvesting':  'ot-harvesting',
+                  'watering':    'ot-watering',
+                  'inspection':  'ot-inspection'
+                };
+              %>
+              <% operations.forEach(function(op) { %>
+                <tr>
+                  <td style="white-space:nowrap;"><%= dateRu(op.operation_date) %></td>
+                  <td><span class="op-tag <%= opTagMap[op.operation_type] || '' %>"><%= statusText(op.operation_type) %></span></td>
+                  <td><strong><%= op.title %></strong></td>
+                  <td style="font-size:13px;color:var(--muted);"><%= op.amount || '—' %></td>
+                  <td style="font-size:13px;color:var(--muted);"><%= op.weather_note || '—' %></td>
+                  <td style="font-size:13px;color:var(--muted);max-width:200px;"><%= excerpt(op.notes || '', 80) || '—' %></td>
+                </tr>
+              <% }) %>
+              <% if (!operations.length) { %><tr data-empty-row><td colspan="6" style="text-align:center;padding:24px;" class="muted">Операций пока нет.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="6" class="muted" style="text-align:center;padding:20px;">По запросу ничего не найдено.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <%/* Inputs table */%>
+      <div class="section-card">
+        <div class="section-card-head"><h3>Внесения (удобрения, СЗР)</h3></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Дата</th><th>Тип</th><th>Наименование</th><th>Количество</th><th>Заметка</th></tr></thead>
+            <tbody>
+              <% inputs.forEach(function(input) { %>
+                <tr>
+                  <td style="white-space:nowrap;"><%= dateRu(input.applied_at) %></td>
+                  <td><span class="badge badge-outline" style="font-size:11px;"><%= statusText(input.input_type) %></span></td>
+                  <td><strong><%= input.title %></strong></td>
+                  <td><%= input.amount %></td>
+                  <td style="color:var(--muted);font-size:13px;"><%= excerpt(input.note || '', 80) || '—' %></td>
+                </tr>
+              <% }) %>
+              <% if (!inputs.length) { %><tr><td colspan="5" style="text-align:center;padding:24px;" class="muted">Внесений пока нет.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <%/* Harvests */%>
+      <div class="section-card">
+        <div class="section-card-head"><h3>Урожайность и хранение</h3></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Дата</th><th>План</th><th>Факт</th><th>Единица</th><th>Место хранения</th></tr></thead>
+            <tbody>
+              <% harvests.forEach(function(h) { %>
+                <tr>
+                  <td style="white-space:nowrap;"><%= dateRu(h.harvested_at) %></td>
+                  <td style="color:var(--muted);"><%= h.planned_value ? Number(h.planned_value).toFixed(1) : '—' %></td>
+                  <td><strong><%= h.actual_value ? Number(h.actual_value).toFixed(1) : '—' %></strong></td>
+                  <td><%= h.unit %></td>
+                  <td style="color:var(--muted);font-size:13px;"><%= h.storage_place || '—' %></td>
+                </tr>
+              <% }) %>
+              <% if (!harvests.length) { %><tr><td colspan="5" style="text-align:center;padding:24px;" class="muted">Данных по урожайности пока нет.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+
+    <%/* Aside: passport + tip */%>
+    <aside class="stack" style="gap:14px;">
+      <div class="section-card" style="position:sticky;top:20px;">
+        <div class="section-card-head"><h3>Паспорт участка</h3></div>
+        <div class="section-card-body">
+          <div class="details-list">
+            <div><span>Код</span><strong><%= field.code || '—' %></strong></div>
+            <div><span>Площадь</span><strong><%= Number(field.area_ha).toFixed(1) %> га</strong></div>
+            <div><span>Культура</span><strong><%= field.crop || '—' %></strong></div>
+            <div><span>Сорт</span><strong><%= field.variety || '—' %></strong></div>
+            <div><span>Почва</span><strong><%= field.soil_type || '—' %></strong></div>
+            <div><span>Фаза</span><strong><%= field.phase || '—' %></strong></div>
+            <div><span>План урожайности</span><strong><%= field.planned_yield ? field.planned_yield + ' ц/га' : '—' %></strong></div>
+            <div><span>Операций</span><strong><%= operations.length %></strong></div>
+            <div><span>Внесений</span><strong><%= inputs.length %></strong></div>
+          </div>
+          <% if (field.notes) { %>
+            <div style="margin-top:12px;padding:10px 12px;background:rgba(221,232,210,.3);border-radius:10px;font-size:13px;color:var(--muted);line-height:1.5;"><%= field.notes %></div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="section-card" style="border-left:3px solid var(--warning);">
+        <div class="section-card-body" style="padding:14px 16px;">
+          <span class="badge badge-warning" style="font-size:11px;">Справочно</span>
+          <div style="font-weight:750;font-size:14px;margin:8px 0 6px;">Проверка перед работами</div>
+          <p class="muted" style="margin:0;font-size:13px;line-height:1.55;">Перед внесением удобрений или СЗР сверяйтесь с фазой культуры, последними операциями и <a href="/wiki" style="color:var(--primary);">базой знаний</a>.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+</div>
+
+<%/* Modal: Add operation */%>
+<div class="modal-backdrop" id="operationModal" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head"><h3 style="margin:0;">Добавить операцию</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+    <div class="modal-body">
+      <form class="form-grid" method="post" action="/fields/<%= field.id %>/operations">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <section class="form-section">
+          <div class="grid grid-2">
+            <label>Тип<select class="select" name="operation_type">
+              <option value="sowing">Посев</option>
+              <option value="treatment">Обработка</option>
+              <option value="fertilizing">Подкормка</option>
+              <option value="watering">Полив</option>
+              <option value="harvesting">Уборка</option>
+              <option value="inspection">Осмотр</option>
+              <option value="other">Другое</option>
+            </select></label>
+            <label>Дата<input class="input" type="date" name="operation_date" required></label>
+          </div>
+          <label>Название<input class="input" name="title" required placeholder="Например: Подкормка карбамидом"></label>
+          <div class="grid grid-2">
+            <label>Количество<input class="input" name="amount" placeholder="120 кг/га"></label>
+            <label>Погода<input class="input" name="weather_note" placeholder="Ясно, +18°C"></label>
+          </div>
+          <label>Заметки<textarea class="textarea" name="notes"></textarea></label>
+        </section>
+        <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%/* Modal: Add input */%>
+<div class="modal-backdrop" id="inputModal" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head"><h3 style="margin:0;">Добавить внесение</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+    <div class="modal-body">
+      <form class="form-grid" method="post" action="/fields/<%= field.id %>/inputs">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <section class="form-section">
+          <div class="grid grid-2">
+            <label>Тип<select class="select" name="input_type">
+              <option value="fertilizer">Удобрение</option>
+              <option value="plant_protection">СЗР</option>
+              <option value="seed">Семена</option>
+              <option value="water">Полив</option>
+              <option value="other">Другое</option>
+            </select></label>
+            <label>Дата<input class="input" type="date" name="applied_at" required></label>
+          </div>
+          <% if (typeof refAgroInputs !== 'undefined' && refAgroInputs.length) { %>
+            <label>Из справочника
+              <select class="select" id="agro-input-picker" onchange="fillAgroInput(this)">
+                <option value="">— выбрать из справочника —</option>
+                <% refAgroInputs.forEach(function(ai) { %>
+                  <option value="<%= ai.title %>" data-unit="<%= ai.unit %>"><%= ai.title %> · <%= ai.unit %></option>
+                <% }) %>
+              </select>
+            </label>
+            <script>
+              function fillAgroInput(sel) {
+                if (!sel.value) return;
+                const titleInput = document.getElementById('agro-title-input');
+                const amountInput = document.getElementById('agro-amount-input');
+                if (titleInput) titleInput.value = sel.value;
+                const unit = sel.options[sel.selectedIndex].dataset.unit || '';
+                if (amountInput && !amountInput.value) amountInput.placeholder = 'Например: 150 ' + unit;
+                sel.value = '';
+              }
+            </script>
+          <% } %>
+          <label>Наименование<input class="input" id="agro-title-input" name="title" required placeholder="Например: Карбамид"></label>
+          <label>Количество<input class="input" id="agro-amount-input" name="amount" required placeholder="Например: 150 кг/га"></label>
+          <label>Заметки<textarea class="textarea" name="note"></textarea></label>
+        </section>
+        <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%/* Modal: Harvest */%>
+<div class="modal-backdrop" id="harvestModal" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head"><h3 style="margin:0;">Урожайность</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+    <div class="modal-body">
+      <form class="form-grid" method="post" action="/fields/<%= field.id %>/harvests">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <section class="form-section">
+          <div class="grid grid-2">
+            <label>План, ц/га<input class="input" type="number" step="0.1" name="planned_value"></label>
+            <label>Факт, ц/га<input class="input" type="number" step="0.1" name="actual_value"></label>
+          </div>
+          <div class="grid grid-2">
+            <label>Единица<input class="input" name="unit" value="ц/га" required></label>
+            <label>Дата уборки<input class="input" type="date" name="harvested_at"></label>
+          </div>
+          <label>Место хранения<input class="input" name="storage_place" placeholder="Склад №1"></label>
+        </section>
+        <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+      </form>
+    </div>
+  </div>
+</div>

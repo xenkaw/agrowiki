@@ -1,0 +1,11 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main class="app-main">
+  <%- include('../partials/flash') %>
+  <% if (currentUser && !currentUser.email_verified_at) { %>
+    <div class="verify-banner">Email не подтверждён. Проверьте уведомление о ссылке подтверждения или обратитесь к администратору.</div>
+  <% } %>
+  <%- include('../' + viewPath) %>
+</main>
+<%- include('../partials/mobile-bottom-nav') %>
+<%- include('../partials/footer-scripts') %>

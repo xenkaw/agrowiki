@@ -1,0 +1,224 @@
+<div class="stack">
+
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Администрирование</div>
+      <h1 class="page-title">Справочники системы</h1>
+      <p class="page-subtitle">Виды животных, породы, сельскохозяйственные культуры, сорта и типы почв. Эти значения пользователи выбирают из выпадающих списков при заполнении карточек.</p>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="profile-nav-tabs" style="max-width:100%;">
+    <a class="profile-nav-tab active" href="#tab-species">Виды животных</a>
+    <a class="profile-nav-tab" href="#tab-breeds">Породы</a>
+    <a class="profile-nav-tab" href="#tab-crops">Культуры</a>
+    <a class="profile-nav-tab" href="#tab-varieties">Сорта</a>
+    <a class="profile-nav-tab" href="#tab-soils">Типы почв</a>
+  </div>
+
+  <!-- ═══ ANIMAL SPECIES ═══ -->
+  <section class="section-card" id="tab-species">
+    <div class="section-card-head">
+      <div><h3>🐄 Виды животных (<%= species.length %>)</h3><small class="muted">Используются для разделения карточек по видам</small></div>
+    </div>
+    <div class="section-card-body">
+      <form method="post" action="/admin/reference/species" class="form-grid" style="margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfa;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid" style="grid-template-columns: 2fr 80px 1fr 120px auto;gap:8px;align-items:end;">
+          <label>Название<input class="input input-sm" name="name" required placeholder="Например: Кролики"></label>
+          <label>Иконка<input class="input input-sm" name="icon" placeholder="🐰" maxlength="40"></label>
+          <label>Описание<input class="input input-sm" name="description" placeholder="Опционально"></label>
+          <label>Порядок<input class="input input-sm" type="number" name="sort_order" value="0"></label>
+          <button class="button button-primary button-sm" type="submit">+ Добавить</button>
+        </div>
+      </form>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Иконка</th><th>Название</th><th>Описание</th><th>Пород</th><th>Активен</th><th></th></tr></thead><tbody>
+        <% species.forEach(function(s) { %>
+          <tr>
+            <td style="font-size:22px;"><%= s.icon || '—' %></td>
+            <td><strong><%= s.name %></strong><br><small class="muted"><%= s.slug %></small></td>
+            <td style="max-width:300px;"><small><%= s.description || '—' %></small></td>
+            <td><%= s.breed_count %></td>
+            <td><span class="badge badge-<%= s.is_active ? 'success' : 'default' %>"><%= s.is_active ? 'Да' : 'Нет' %></span></td>
+            <td>
+              <form method="post" action="/admin/reference/species/<%= s.id %>/delete" class="inline-form" onsubmit="return confirm('Удалить вид «<%= s.name %>»? Все породы тоже будут удалены.');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="button button-ghost button-sm" type="submit" style="color:var(--danger);">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ═══ ANIMAL BREEDS ═══ -->
+  <section class="section-card" id="tab-breeds">
+    <div class="section-card-head">
+      <div><h3>🧬 Породы (<%= breeds.length %>)</h3><small class="muted">Привязаны к видам животных</small></div>
+    </div>
+    <div class="section-card-body">
+      <form method="post" action="/admin/reference/breeds" class="form-grid" style="margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfa;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid" style="grid-template-columns: 1.2fr 2fr 1fr 1.5fr auto;gap:8px;align-items:end;">
+          <label>Вид
+            <select class="select select-sm" name="species_id" required>
+              <% species.forEach(function(s) { %><option value="<%= s.id %>"><%= s.icon ? s.icon + ' ' : '' %><%= s.name %></option><% }) %>
+            </select>
+          </label>
+          <label>Название<input class="input input-sm" name="name" required placeholder="Например: Голштинская"></label>
+          <label>Направление
+            <select class="select select-sm" name="productivity_type">
+              <option value="dairy">Молочное</option>
+              <option value="meat">Мясное</option>
+              <option value="egg">Яичное</option>
+              <option value="wool">Шерсть</option>
+              <option value="universal">Универсальное</option>
+              <option value="other">Прочее</option>
+            </select>
+          </label>
+          <label>Примечание<input class="input input-sm" name="notes" placeholder="Опционально"></label>
+          <button class="button button-primary button-sm" type="submit">+ Добавить</button>
+        </div>
+      </form>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Вид</th><th>Порода</th><th>Направление</th><th>Активна</th><th></th></tr></thead><tbody>
+        <% breeds.forEach(function(b) { %>
+          <tr>
+            <td><small class="muted"><%= b.species_name || '—' %></small></td>
+            <td><strong><%= b.name %></strong><% if (b.notes) { %><br><small class="muted"><%= b.notes %></small><% } %></td>
+            <td><span class="badge badge-outline" style="font-size:11px;"><%= statusText(b.productivity_type) %></span></td>
+            <td>
+              <form method="post" action="/admin/reference/breeds/<%= b.id %>/toggle" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="button button-ghost button-sm" type="submit">
+                  <span class="badge badge-<%= b.is_active ? 'success' : 'default' %>"><%= b.is_active ? 'Да' : 'Нет' %></span>
+                </button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="/admin/reference/breeds/<%= b.id %>/delete" class="inline-form" onsubmit="return confirm('Удалить породу «<%= b.name %>»?');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="button button-ghost button-sm" type="submit" style="color:var(--danger);">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ═══ CROP TYPES ═══ -->
+  <section class="section-card" id="tab-crops">
+    <div class="section-card-head">
+      <div><h3>🌾 Культуры (<%= cropTypes.length %>)</h3><small class="muted">Сельскохозяйственные культуры для карточек полей</small></div>
+    </div>
+    <div class="section-card-body">
+      <form method="post" action="/admin/reference/crop-types" class="form-grid" style="margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfa;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid" style="grid-template-columns: 2fr 1fr 80px 1fr 80px auto;gap:8px;align-items:end;">
+          <label>Название<input class="input input-sm" name="name" required placeholder="Например: Соя"></label>
+          <label>Категория
+            <select class="select select-sm" name="category">
+              <option value="grain">Зерновые</option>
+              <option value="technical">Технические</option>
+              <option value="vegetable">Овощные</option>
+              <option value="fodder">Кормовые</option>
+              <option value="fruit">Плодовые</option>
+              <option value="other">Прочие</option>
+            </select>
+          </label>
+          <label>Иконка<input class="input input-sm" name="icon" placeholder="🌿"></label>
+          <label>Описание<input class="input input-sm" name="description"></label>
+          <label>Порядок<input class="input input-sm" type="number" name="sort_order" value="0"></label>
+          <button class="button button-primary button-sm" type="submit">+ Добавить</button>
+        </div>
+      </form>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Иконка</th><th>Культура</th><th>Категория</th><th>Сортов</th><th></th></tr></thead><tbody>
+        <% cropTypes.forEach(function(c) { %>
+          <tr>
+            <td style="font-size:22px;"><%= c.icon || '—' %></td>
+            <td><strong><%= c.name %></strong><br><small class="muted"><%= c.slug %></small></td>
+            <td><span class="badge badge-outline"><%= statusText(c.category) %></span></td>
+            <td><%= c.variety_count %></td>
+            <td>
+              <form method="post" action="/admin/reference/crop-types/<%= c.id %>/delete" class="inline-form" onsubmit="return confirm('Удалить культуру «<%= c.name %>»? Все сорта тоже будут удалены.');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="button button-ghost button-sm" type="submit" style="color:var(--danger);">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ═══ CROP VARIETIES ═══ -->
+  <section class="section-card" id="tab-varieties">
+    <div class="section-card-head">
+      <div><h3>🌱 Сорта (<%= varieties.length %>)</h3><small class="muted">Сорта культур, привязаны к культурам</small></div>
+    </div>
+    <div class="section-card-body">
+      <form method="post" action="/admin/reference/varieties" class="form-grid" style="margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfa;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid" style="grid-template-columns: 1.5fr 2fr 2fr auto;gap:8px;align-items:end;">
+          <label>Культура
+            <select class="select select-sm" name="crop_type_id" required>
+              <% cropTypes.forEach(function(c) { %><option value="<%= c.id %>"><%= c.icon ? c.icon + ' ' : '' %><%= c.name %></option><% }) %>
+            </select>
+          </label>
+          <label>Сорт<input class="input input-sm" name="name" required placeholder="Например: Капылянка"></label>
+          <label>Примечание<input class="input input-sm" name="notes"></label>
+          <button class="button button-primary button-sm" type="submit">+ Добавить</button>
+        </div>
+      </form>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Культура</th><th>Сорт</th><th>Примечание</th><th></th></tr></thead><tbody>
+        <% varieties.forEach(function(v) { %>
+          <tr>
+            <td><small class="muted"><%= v.crop_name || '—' %></small></td>
+            <td><strong><%= v.name %></strong></td>
+            <td><small><%= v.notes || '—' %></small></td>
+            <td>
+              <form method="post" action="/admin/reference/varieties/<%= v.id %>/delete" class="inline-form" onsubmit="return confirm('Удалить сорт «<%= v.name %>»?');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="button button-ghost button-sm" type="submit" style="color:var(--danger);">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ═══ SOIL TYPES ═══ -->
+  <section class="section-card" id="tab-soils">
+    <div class="section-card-head">
+      <div><h3>🪨 Типы почв (<%= soilTypes.length %>)</h3><small class="muted">Типы почв для карточек полей</small></div>
+    </div>
+    <div class="section-card-body">
+      <form method="post" action="/admin/reference/soil-types" class="form-grid" style="margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfa;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid" style="grid-template-columns: 2fr 3fr auto;gap:8px;align-items:end;">
+          <label>Название<input class="input input-sm" name="name" required placeholder="Например: Подзолистая"></label>
+          <label>Описание<input class="input input-sm" name="description"></label>
+          <button class="button button-primary button-sm" type="submit">+ Добавить</button>
+        </div>
+      </form>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Название</th><th>Описание</th><th></th></tr></thead><tbody>
+        <% soilTypes.forEach(function(s) { %>
+          <tr>
+            <td><strong><%= s.name %></strong></td>
+            <td><small><%= s.description || '—' %></small></td>
+            <td>
+              <form method="post" action="/admin/reference/soil-types/<%= s.id %>/delete" class="inline-form" onsubmit="return confirm('Удалить тип почвы «<%= s.name %>»?');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="button button-ghost button-sm" type="submit" style="color:var(--danger);">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody></table></div>
+    </div>
+  </section>
+
+</div>

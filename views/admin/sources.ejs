@@ -1,0 +1,98 @@
+<div class="stack">
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Администрирование · база знаний</div>
+      <h1 class="page-title">Источники и нормативы</h1>
+      <p class="page-subtitle">Справочник ТНПА РБ, научных публикаций, учебников и методических материалов. Данные источников используются в статьях и рекомендациях.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-2 admin-inline-panels">
+    <details class="card input-panel admin-create-panel">
+      <summary>Добавить источник</summary>
+      <form class="form-grid" method="post" action="/admin/sources">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid grid-2"><label>Тип<select class="select" name="source_type"><option value="tnpa_rb">ТНПА РБ</option><option value="scientific_article">Научная статья</option><option value="book">Учебник/монография</option><option value="methodical">Методические рекомендации</option><option value="web">Веб-источник</option></select></label><label>Название<input class="input" name="title" required></label></div>
+        <div class="grid grid-3"><label>Обозначение<input class="input" name="designation" placeholder="СТБ, ГОСТ, DOI..."></label><label>Год<input class="input" name="source_year"></label><label>Статус<input class="input" name="source_status"></label></div>
+        <div class="grid grid-2"><label>Организация<input class="input" name="publisher"></label><label>Официальная ссылка<input class="input" name="official_url"></label></div>
+        <label>Примечание<textarea class="textarea" name="note"></textarea></label>
+        <div class="form-actions"><button class="button button-primary" type="submit">Добавить источник</button></div>
+      </form>
+    </details>
+
+    <details class="card input-panel admin-create-panel">
+      <summary>Прикрепить источник к статье</summary>
+      <form class="form-grid" method="post" action="/admin/article-sources">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid grid-2"><label>Статья<select class="select" name="article_id"><% articles.forEach((article) => { %><option value="<%= article.id %>"><%= article.title %></option><% }) %></select></label><label>Из справочника<select class="select" name="source_id"><option value="">Без привязки</option><% sources.forEach((source) => { %><option value="<%= source.id %>"><%= source.title %></option><% }) %></select></label></div>
+        <div class="grid grid-2"><label>Тип<select class="select" name="source_type"><option value="tnpa_rb">ТНПА РБ</option><option value="scientific_article">Научная статья</option><option value="book">Учебник/монография</option><option value="methodical">Методические рекомендации</option><option value="web">Веб-источник</option></select></label><label>Название<input class="input" name="title" required></label></div>
+        <div class="grid grid-3"><label>Обозначение<input class="input" name="designation"></label><label>Год<input class="input" name="source_year"></label><label>Статус<input class="input" name="source_status"></label></div>
+        <label>Ссылка<input class="input" name="official_url"></label>
+        <div class="form-actions"><button class="button button-primary" type="submit">Прикрепить</button></div>
+      </form>
+    </details>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-toolbar"><div><h3>Справочник источников</h3><small class="muted">Обозначение, год, статус и официальный доступ хранятся отдельно.</small></div><div class="toolbar-actions"><div class="search-inline"><span>Поиск</span><input type="search" placeholder="Название, тип, год, статус" data-table-search></div><button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button></div></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Источник</th><th>Тип</th><th>Год / статус</th><th>Действие</th></tr></thead><tbody>
+      <% sources.forEach((source) => { %>
+        <tr><td><strong><%= source.title %></strong><br><small class="muted"><%= source.designation || '—' %> · <%= source.publisher || '—' %></small><% if (source.note) { %><p class="muted"><%= excerpt(source.note, 120) %></p><% } %></td><td><span class="badge badge-outline"><%= statusText(source.source_type) %></span></td><td><%= source.source_year || '—' %><br><small class="muted"><%= source.source_status || '—' %></small></td><td><button class="button button-secondary button-sm" type="button" data-open-modal="sourceModal<%= source.id %>">Изменить</button></td></tr>
+      <% }) %>
+      <% if (!sources.length) { %><tr data-empty-row><td colspan="4" class="muted">Источников пока нет.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="4" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+    </tbody></table></div>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-toolbar"><div><h3>Источники в статьях</h3><small class="muted">Привязки источников к материалам базы знаний.</small></div><div class="toolbar-actions"><div class="search-inline"><span>Поиск</span><input type="search" placeholder="Материал или источник" data-table-search></div><button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button></div></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Материал</th><th>Источник</th><th>Тип</th><th>Действие</th></tr></thead><tbody>
+      <% articleSources.forEach((src) => { %>
+        <tr><td><a href="/wiki/articles/<%= src.article_slug %>"><strong><%= src.article_title %></strong></a></td><td><%= src.title %><br><small class="muted"><%= src.designation || '—' %> · <%= src.official_url || '—' %></small></td><td><span class="badge badge-outline"><%= statusText(src.source_type) %></span></td><td><button class="button button-secondary button-sm" type="button" data-open-modal="articleSourceModal<%= src.id %>">Изменить</button></td></tr>
+      <% }) %>
+      <% if (!articleSources.length) { %><tr data-empty-row><td colspan="4" class="muted">Источников в статьях пока нет.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="4" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+    </tbody></table></div>
+  </div>
+</div>
+
+<% sources.forEach((source) => { %>
+  <div class="modal-backdrop" id="sourceModal<%= source.id %>" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head"><h3 style="margin:0;">Редактирование источника</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <form class="form-grid" method="post" action="/admin/sources/<%= source.id %>/update">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <section class="form-section">
+            <h3><%= source.title %></h3>
+            <div class="grid grid-2"><label>Тип<select class="select" name="source_type"><% ['tnpa_rb','scientific_article','book','methodical','web'].forEach((type) => { %><option value="<%= type %>" <%= source.source_type === type ? 'selected' : '' %>><%= statusText(type) %></option><% }) %></select></label><label>Название<input class="input" name="title" value="<%= source.title %>" required></label></div>
+            <div class="grid grid-3"><label>Обозначение<input class="input" name="designation" value="<%= source.designation || '' %>"></label><label>Год<input class="input" name="source_year" value="<%= source.source_year || '' %>"></label><label>Статус<input class="input" name="source_status" value="<%= source.source_status || '' %>"></label></div>
+            <div class="grid grid-2"><label>Организация<input class="input" name="publisher" value="<%= source.publisher || '' %>"></label><label>Официальная ссылка<input class="input" name="official_url" value="<%= source.official_url || '' %>"></label></div>
+            <label>Примечание<textarea class="textarea" name="note"><%= source.note || '' %></textarea></label>
+          </section>
+          <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% }) %>
+
+<% articleSources.forEach((src) => { %>
+  <div class="modal-backdrop" id="articleSourceModal<%= src.id %>" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head"><h3 style="margin:0;">Источник статьи</h3><button class="close-modal" type="button" data-close-modal>×</button></div>
+      <div class="modal-body">
+        <form class="form-grid" method="post" action="/admin/article-sources/<%= src.id %>/update">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <section class="form-section">
+            <h3><%= src.article_title %></h3>
+            <label>Тип<select class="select" name="source_type"><% ['tnpa_rb','scientific_article','book','methodical','web'].forEach((type) => { %><option value="<%= type %>" <%= src.source_type === type ? 'selected' : '' %>><%= statusText(type) %></option><% }) %></select></label>
+            <label>Название<input class="input" name="title" value="<%= src.title %>" required></label>
+            <div class="grid grid-3"><label>Обозначение<input class="input" name="designation" value="<%= src.designation || '' %>"></label><label>Год<input class="input" name="source_year" value="<%= src.source_year || '' %>"></label><label>Статус<input class="input" name="source_status" value="<%= src.source_status || '' %>"></label></div>
+            <label>Ссылка<input class="input" name="official_url" value="<%= src.official_url || '' %>"></label>
+            <label>Примечание<textarea class="textarea" name="note"><%= src.note || '' %></textarea></label>
+          </section>
+          <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% }) %>

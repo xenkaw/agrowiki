@@ -1,0 +1,35 @@
+<section class="section-tight">
+  <div class="container stack" style="max-width:720px;">
+    <div class="page-head">
+      <div><div class="page-kicker">Личный кабинет</div><h1 class="page-title">Уведомления</h1><p class="page-subtitle">Сообщения от администраторов и системные события.</p></div>
+      <a class="button button-secondary" href="/profile">Профиль</a>
+    </div>
+
+    <% if (!notifications.length) { %>
+      <div class="card feature-card" style="min-height:auto;text-align:center;">
+        <div style="padding:32px 0;"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48" style="color:var(--muted);margin-bottom:12px;"><path d="M24 6a14 14 0 0 0-14 14v3.586l-2.707 2.707A1 1 0 0 0 8 28h32a1 1 0 0 0 .707-1.707L38 23.586V20A14 14 0 0 0 24 6zm0 36a4 4 0 0 1-4-4h8a4 4 0 0 1-4 4z"/></svg><h3>Уведомлений нет</h3><p class="muted">Здесь будут появляться системные сообщения и оповещения.</p></div>
+      </div>
+    <% } else { %>
+      <div class="stack-sm">
+        <% notifications.forEach((n) => { %>
+          <article class="card feature-card notification-item <%= n.is_read ? '' : 'notification-unread' %>" style="min-height:auto;">
+            <div class="space-between" style="align-items:flex-start;gap:12px;">
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                  <% if (!n.is_read) { %><span class="notif-dot-inline"></span><% } %>
+                  <strong><%= n.title %></strong>
+                  <span class="muted" style="font-size:12px;margin-left:auto;"><%= dateRu(n.created_at) %></span>
+                </div>
+                <% if (n.body) { %><p style="margin:0;color:var(--text-secondary);font-size:14px;"><%= n.body %></p><% } %>
+              </div>
+              <form method="post" action="/notifications/<%= n.id %>/delete" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="button button-ghost button-sm" type="submit" title="Удалить">×</button>
+              </form>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>

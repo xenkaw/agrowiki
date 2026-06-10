@@ -1,0 +1,67 @@
+<div class="stack">
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Администрирование</div>
+      <h1 class="page-title">Уведомления</h1>
+      <p class="page-subtitle">Служебные сообщения внутри сайта. Создание вынесено в отдельный раскрывающийся блок, чтобы реестр оставался читаемой таблицей.</p>
+    </div>
+  </div>
+
+  <details class="card input-panel admin-create-panel clean-panel">
+    <summary>Создать уведомление</summary>
+    <form class="form-grid" method="post" action="/admin/notifications">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="grid grid-3">
+        <label>Получатель
+          <select class="select" name="user_id">
+            <option value="all">Все активные пользователи</option>
+            <% users.forEach((user) => { %><option value="<%= user.id %>"><%= user.name %> · <%= user.email %></option><% }) %>
+          </select>
+        </label>
+        <label class="grid-span-2">Заголовок<input class="input" name="title" required></label>
+      </div>
+      <label>Текст<textarea class="textarea" name="body"></textarea></label>
+      <div class="form-actions"><button class="button button-primary" type="submit">Сохранить</button></div>
+    </form>
+  </details>
+
+  <div class="card table-card">
+    <div class="table-toolbar">
+      <div>
+        <h3>Реестр уведомлений</h3>
+        <small class="muted">Поиск по заголовку, пользователю и статусу.</small>
+      </div>
+      <div class="toolbar-actions">
+        <div class="search-inline"><span>Поиск</span><input type="search" placeholder="Заголовок, пользователь, статус" data-table-search></div>
+        <button class="button button-ghost button-sm" type="button" data-reset-search>Сбросить</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table admin-notifications-table">
+        <colgroup><col><col><col><col></colgroup>
+        <thead><tr><th>Уведомление</th><th>Получатель</th><th>Статус</th><th>Дата</th></tr></thead>
+        <tbody>
+          <% notifications.forEach((note) => { %>
+            <tr>
+              <td>
+                <div class="admin-table-primary">
+                  <strong><%= note.title %></strong>
+                  <span class="admin-table-meta"><%= excerpt(note.body, 180) || 'Текст не указан' %></span>
+                </div>
+              </td>
+              <td>
+                <div class="admin-table-primary">
+                  <span><%= note.user_name %></span>
+                  <span class="admin-table-meta"><%= note.user_email %></span>
+                </div>
+              </td>
+              <td><span class="badge badge-<%= note.is_read ? 'success' : 'warning' %>"><%= note.is_read ? 'Прочитано' : 'Новое' %></span></td>
+              <td><%= dateRu(note.created_at) %></td>
+            </tr>
+          <% }) %>
+          <% if (!notifications.length) { %><tr data-empty-row><td colspan="4" class="muted">Уведомлений пока нет.</td></tr><% } else { %><tr data-empty-row style="display:none;"><td colspan="4" class="muted">По запросу ничего не найдено.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

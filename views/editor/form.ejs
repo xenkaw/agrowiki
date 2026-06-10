@@ -1,0 +1,311 @@
+<!-- Quill CSS -->
+<link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
+<style>
+  .ql-toolbar { background: var(--wm-beige); border-color: var(--wm-beige-deep) !important; border-radius: 12px 12px 0 0; }
+  .ql-container { min-height: 420px; border-color: var(--wm-beige-deep) !important; border-radius: 0 0 12px 12px; font-size: 15px; }
+  .ql-editor { min-height: 420px; line-height: 1.7; color: var(--wm-brown); }
+  .ql-editor h1, .ql-editor h2, .ql-editor h3 { font-family: 'Playfair Display', serif; color: var(--wm-brown); }
+  .ql-editor img { border-radius: 12px; max-width: 100%; }
+  .ql-editor blockquote { border-left: 4px solid var(--wm-green); background: var(--wm-beige); padding: 12px 16px; border-radius: 4px; }
+  .source-row { display:flex; gap:8px; align-items:center; padding:10px 0; border-bottom:1px solid var(--wm-beige-deep); }
+  .source-row:last-child { border-bottom:none; }
+  .source-row .source-info { flex:1; min-width:0; }
+  .video-help { font-size:12px; color:var(--muted); margin-top:4px; }
+  .gallery-help { font-size:12px; color:var(--muted); margin-top:4px; }
+  .gallery-preview-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:8px; margin-top:12px; }
+  .gallery-preview-item { position:relative; aspect-ratio:4/3; border-radius:8px; overflow:hidden; background:var(--wm-beige-deep); }
+  .gallery-preview-item img { width:100%; height:100%; object-fit:cover; }
+  .gallery-preview-item .rm-btn { position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; background:rgba(0,0,0,.55); border:0; color:#fff; font-size:13px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .video-preview-card { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:10px; background:var(--wm-beige); border:1px solid var(--wm-beige-deep); margin-top:10px; }
+  .form-error-banner { background:rgba(201,71,58,.08); border:1px solid rgba(201,71,58,.3); border-radius:10px; padding:12px 16px; color:var(--danger); font-size:13px; margin-bottom:16px; }
+</style>
+
+<%
+  const isEdit = !!article;
+  const formAction = isEdit ? `/editor/articles/${article.id}` : '/editor/articles';
+  let existingGallery = [];
+  if (isEdit && article.gallery_json) {
+    try { existingGallery = JSON.parse(article.gallery_json); } catch(e) {}
+  }
+%>
+
+<div class="stack" style="gap:20px;">
+
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Редакция · AgroWiki</div>
+      <h1 class="page-title"><%= isEdit ? 'Редактирование статьи' : 'Новая статья' %></h1>
+      <% if (isEdit) { %>
+        <p class="page-subtitle">
+          <span class="badge badge-<%= statusClass(article.status) %>"><%= statusText(article.status) %></span>
+          &nbsp;·&nbsp; <%= article.category_name %>
+          &nbsp;·&nbsp; <a href="/editor/articles/<%= article.id %>/versions" style="color:var(--primary);">История версий</a>
+        </p>
+      <% } %>
+    </div>
+    <div class="row-actions">
+      <% if (isEdit) { %>
+        <a class="button button-ghost button-sm" href="/editor/articles/<%= article.id %>/preview" target="_blank">Превью</a>
+        <% if (article.status === 'published') { %>
+          <a class="button button-ghost button-sm" href="/wiki/articles/<%= article.slug %>" target="_blank">Открыть статью ↗</a>
+        <% } %>
+      <% } %>
+      <a class="button button-ghost button-sm" href="/editor">← К списку</a>
+    </div>
+  </div>
+
+  <form class="form-grid" id="editor-form" method="post" action="<%= formAction %>" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="action" id="form-action" value="keep">
+
+    <%/* Section 1: Passport */%>
+    <div class="section-card">
+      <div class="section-card-head"><h3>Паспорт статьи</h3></div>
+      <div class="section-card-body">
+        <div class="grid grid-2" style="gap:16px;">
+          <label>Раздел *
+            <select class="select" name="category_id" required>
+              <% categories.forEach(function(cat) { %>
+                <option value="<%= cat.id %>" <%= isEdit && cat.id === article.category_id ? 'selected' : '' %>>
+                  <%= statusText(cat.section) %> · <%= cat.name %>
+                </option>
+              <% }) %>
+            </select>
+          </label>
+          <label class="checkbox-row" style="align-self:flex-end;padding-bottom:4px;">
+            <input type="checkbox" name="is_expert_checked" value="1" <%= isEdit && article.is_expert_checked ? 'checked' : '' %>>
+            Проверено экспертом
+          </label>
+        </div>
+        <label>Заголовок *
+          <input class="input" name="title" required maxlength="220" value="<%= isEdit ? article.title : '' %>" placeholder="Точный и информативный заголовок">
+        </label>
+        <label>Краткое описание *
+          <textarea class="textarea" name="summary" required maxlength="800" rows="3" placeholder="Отображается на карточке статьи и в поисковой выдаче (50–250 символов)"><%= isEdit ? article.summary : '' %></textarea>
+        </label>
+      </div>
+    </div>
+
+    <%/* Section 2: Cover image */%>
+    <div class="section-card">
+      <div class="section-card-head"><h3>Обложка</h3></div>
+      <div class="section-card-body">
+        <% if (isEdit && article.image_url) { %>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:12px;background:var(--wm-beige);border-radius:10px;">
+            <img src="<%= article.image_url %>" alt="" style="width:90px;height:64px;object-fit:cover;border-radius:8px;flex-shrink:0;">
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:600;color:var(--wm-brown);margin-bottom:4px;">Текущая обложка</div>
+              <label class="checkbox-row" style="font-size:13px;">
+                <input type="checkbox" name="remove_image" value="1"> Убрать обложку
+              </label>
+            </div>
+          </div>
+        <% } %>
+        <div class="grid grid-2" style="gap:16px;">
+          <label class="file-control">Загрузить файл (основной способ)
+            <input class="input" type="file" name="article_image" accept="image/png,image/jpeg,image/webp,image/gif">
+            <small>До 8 МБ, PNG/JPEG/WEBP/GIF</small>
+          </label>
+          <label>Или ссылка на изображение
+            <input class="input" name="image_url" type="url" placeholder="https://..." value="<%= isEdit && article.image_url && !article.image_url.startsWith('/uploads') ? article.image_url : '' %>">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <%/* Section 3: Gallery */%>
+    <div class="section-card">
+      <div class="section-card-head"><h3>Галерея</h3></div>
+      <div class="section-card-body">
+        <% if (existingGallery.length) { %>
+          <div style="margin-bottom:14px;">
+            <div style="font-size:13px;color:var(--wm-muted);margin-bottom:8px;">Текущая галерея (<%= existingGallery.length %> фото). Отредактируйте ссылки ниже, чтобы обновить.</div>
+            <div class="gallery-preview-grid">
+              <% existingGallery.forEach(function(url) { %>
+                <div class="gallery-preview-item"><img src="<%= url %>" alt="" loading="lazy"></div>
+              <% }) %>
+            </div>
+          </div>
+        <% } %>
+        <label>Загрузить файлы галереи (до 8 штук)
+          <input class="input" type="file" name="gallery_images" accept="image/png,image/jpeg,image/webp,image/gif" multiple id="gallery-file-input">
+          <span class="gallery-help">PNG/JPEG/WEBP/GIF, каждый до 8 МБ. Новые файлы добавятся к галерее.</span>
+        </label>
+        <div id="gallery-file-preview" class="gallery-preview-grid" style="margin-top:8px;"></div>
+        <label style="margin-top:12px;">Или ссылки на изображения (по одному на строку)
+          <textarea class="textarea" name="gallery_urls" rows="3" id="gallery-urls-textarea" placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"><%= existingGallery.join('\n') %></textarea>
+          <span class="gallery-help">Прямые ссылки http/https. Загруженные файлы добавляются автоматически.</span>
+        </label>
+      </div>
+    </div>
+
+    <%/* Section 4: Video */%>
+    <div class="section-card">
+      <div class="section-card-head"><h3>Видео</h3></div>
+      <div class="section-card-body">
+        <label>Ссылка YouTube или Vimeo
+          <input class="input" name="video_url" type="url" id="video-url-input" placeholder="https://www.youtube.com/watch?v=..." value="<%= isEdit && article.video_url ? article.video_url : '' %>">
+          <span class="video-help">Вставьте ссылку на видео. Разрешены только YouTube и Vimeo. Неподходящие ссылки не сохранятся.</span>
+        </label>
+        <div id="video-preview" style="display:<%= isEdit && article.video_url ? 'flex' : 'none' %>;" class="video-preview-card">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--wm-green)" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--wm-brown);">Видео прикреплено</div>
+            <div id="video-url-display" style="font-size:12px;color:var(--wm-muted);word-break:break-all;"><%= isEdit && article.video_url ? article.video_url : '' %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%/* Section 5: Content */%>
+    <div class="section-card">
+      <div class="section-card-head">
+        <h3>Содержание</h3>
+        <small class="muted">Заголовки, списки, цитаты, изображения, видео, ссылки</small>
+      </div>
+      <div class="section-card-body">
+        <div id="editor-area"></div>
+        <textarea name="content" id="content-hidden" style="display:none;" required><%= isEdit ? article.content : '' %></textarea>
+      </div>
+    </div>
+
+    <%/* Section 6: Sources */%>
+    <div class="section-card">
+      <div class="section-card-head"><h3>Источники</h3></div>
+      <div class="section-card-body">
+        <% if (isEdit && sources && sources.length) { %>
+          <div style="margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:600;color:var(--wm-brown);margin-bottom:8px;">Добавленные источники</div>
+            <% sources.forEach(function(src) { %>
+              <div class="source-row">
+                <div class="source-info">
+                  <strong style="font-size:14px;"><%= src.title %></strong>
+                  <small class="muted" style="display:block;">
+                    <%= statusText(src.source_type) %>
+                    <% if (src.official_url) { %> · <a href="<%= src.official_url %>" target="_blank" rel="noopener" style="color:var(--wm-green);"><%= src.official_url.length > 50 ? src.official_url.slice(0,50)+'…' : src.official_url %></a><% } %>
+                  </small>
+                </div>
+                <form method="post" action="/editor/articles/<%= article.id %>/sources/<%= src.id %>/delete" style="flex-shrink:0;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="button button-ghost button-sm" style="color:var(--danger);">Удалить</button>
+                </form>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+        <div style="font-size:13px;color:var(--muted);margin:0 0 12px;font-weight:600;">Добавить источник:</div>
+        <div class="grid grid-3" style="gap:12px;">
+          <label>Название источника
+            <input class="input" name="source_title" placeholder="Название документа или публикации">
+          </label>
+          <label>Тип источника
+            <select class="select" name="source_type">
+              <option value="web">Веб-источник</option>
+              <option value="tnpa_rb">ТНПА РБ</option>
+              <option value="scientific_article">Научная статья</option>
+              <option value="book">Учебник / монография</option>
+              <option value="methodical">Методические рекомендации</option>
+            </select>
+          </label>
+          <label>Ссылка (URL)
+            <input class="input" type="url" name="official_url" placeholder="https://...">
+          </label>
+        </div>
+        <small style="color:var(--muted);font-size:12px;margin-top:8px;display:block;">Заполните название — источник будет добавлен при сохранении. Можно добавлять по одному при каждом сохранении.</small>
+      </div>
+    </div>
+
+    <%/* Section 7: Change note */%>
+    <div class="section-card">
+      <div class="section-card-head"><h3>Служебное</h3></div>
+      <div class="section-card-body">
+        <label>Комментарий к правке
+          <input class="input" name="change_note" placeholder="Что изменено в этой версии">
+        </label>
+      </div>
+    </div>
+
+    <%/* Form actions */%>
+    <div class="form-actions" style="gap:10px;justify-content:flex-end;">
+      <a class="button button-ghost" href="/editor">Отмена</a>
+      <button class="button button-secondary" type="submit" onclick="setAction('draft')">Сохранить черновик</button>
+      <button class="button button-primary" type="submit" onclick="setAction('publish')" style="background:var(--wm-green);">
+        <%= isEdit && article.status === 'published' ? 'Сохранить и опубликовать' : 'Опубликовать' %>
+      </button>
+    </div>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+<script>
+(function() {
+  const toolbar = [
+    [{ header: [1, 2, 3, 4, false] }],
+    ['bold', 'italic', 'underline', 'strike'],
+    [{ list: 'ordered' }, { list: 'bullet' }],
+    [{ align: [] }],
+    ['blockquote', 'code-block'],
+    ['link', 'image', 'video'],
+    [{ color: [] }, { background: [] }],
+    ['clean']
+  ];
+  const quill = new Quill('#editor-area', {
+    theme: 'snow',
+    modules: { toolbar },
+    placeholder: 'Расскажите подробно. Используйте заголовки, списки, цитаты, изображения и видео…'
+  });
+
+  const hidden = document.getElementById('content-hidden');
+  const existingContent = hidden.value.trim();
+  if (existingContent) {
+    quill.root.innerHTML = existingContent;
+  }
+
+  const form = document.getElementById('editor-form');
+  form.addEventListener('submit', function(e) {
+    hidden.value = quill.root.innerHTML;
+  });
+
+  // Video preview
+  const videoInput = document.getElementById('video-url-input');
+  const videoPreview = document.getElementById('video-preview');
+  const videoDisplay = document.getElementById('video-url-display');
+  if (videoInput) {
+    videoInput.addEventListener('input', function() {
+      const val = this.value.trim();
+      const isValid = /^https?:\/\/(www\.)?(youtube\.com\/watch|youtu\.be\/|youtube\.com\/embed|vimeo\.com\/)/.test(val);
+      if (isValid) {
+        videoDisplay.textContent = val;
+        videoPreview.style.display = 'flex';
+      } else {
+        videoPreview.style.display = 'none';
+      }
+    });
+  }
+
+  // Gallery file preview
+  const galleryInput = document.getElementById('gallery-file-input');
+  const galleryPreview = document.getElementById('gallery-file-preview');
+  if (galleryInput && galleryPreview) {
+    galleryInput.addEventListener('change', function() {
+      galleryPreview.innerHTML = '';
+      const files = Array.from(this.files || []);
+      files.forEach(function(file) {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const div = document.createElement('div');
+          div.className = 'gallery-preview-item';
+          div.innerHTML = '<img src="' + e.target.result + '" alt="">';
+          galleryPreview.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  }
+})();
+
+function setAction(val) {
+  document.getElementById('form-action').value = val;
+}
+</script>

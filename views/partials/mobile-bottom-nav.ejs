@@ -1,0 +1,50 @@
+<% const isAdminAreaMobile = currentUser && (String(page || '').startsWith('admin') || page === 'moderation'); %>
+<nav class="mobile-bottom-nav <%= isAdminAreaMobile ? 'mobile-bottom-nav-admin' : '' %>" aria-label="Мобильная навигация">
+  <% if (isAdminAreaMobile) { %>
+    <a class="<%= navClass(page, 'admin') %>" href="/admin">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h12a1 1 0 0 1 0 2H4a1 1 0 0 1-1-1zm0 4a1 1 0 0 1 1-1h12a1 1 0 0 1 0 2H4a1 1 0 0 1-1-1zm0 4a1 1 0 0 1 1-1h6a1 1 0 0 1 0 2H4a1 1 0 0 1-1-1z"/></svg>
+      <small>Панель</small>
+    </a>
+    <a class="<%= navClass(page, 'moderation') %>" href="/moderation">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true"><path fill-rule="evenodd" d="M10 1a9 9 0 1 0 0 18A9 9 0 0 0 10 1zm-.5 5.5a.5.5 0 0 1 1 0v4.793l2.146 2.147a.5.5 0 0 1-.707.707l-2.5-2.5A.5.5 0 0 1 9.5 11V6.5z" clip-rule="evenodd"/></svg>
+      <small>Модерация</small>
+    </a>
+    <a class="<%= navClass(page, 'admin-products') %>" href="/admin/products">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20" aria-hidden="true"><path d="M3 3h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v10h12V5H4z"/></svg>
+      <small>Товары</small>
+    </a>
+    <a href="/wiki">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <small>Сайт</small>
+    </a>
+  <% } else { %>
+    <a class="<%= navClass(page, ['wiki','article']) %>" href="/wiki">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <small>Вики</small>
+    </a>
+    <a class="<%= navClass(page, ['dashboard','animals','animal','fields','field','recommendations']) %>" href="/dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <small>Учёт</small>
+    </a>
+    <a class="<%= navClass(page, 'store') %>" href="/store">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <small>Магазин</small>
+    </a>
+    <% if (currentUser) { %>
+      <a class="<%= navClass(page, 'cart') %>" href="/cart" style="position:relative;" aria-label="Корзина<% if (cartCount) { %>: <%= cartCount %> товаров<% } %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <% if (cartCount) { %><span class="mobile-cart-dot" aria-hidden="true"><%= cartCount > 9 ? '9+' : cartCount %></span><% } %>
+        <small>Корзина</small>
+      </a>
+      <a class="<%= navClass(page, 'profile') %>" href="/profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <small>Профиль</small>
+      </a>
+    <% } else { %>
+      <a href="/login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <small>Войти</small>
+      </a>
+    <% } %>
+  <% } %>
+</nav>
